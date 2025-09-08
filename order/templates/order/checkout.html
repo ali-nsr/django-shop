@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% load static humanize base_tags django_hide %}
+
+{% block meta_title %}
+    صورت حساب
+{% endblock %}
+
+{% block meta_robots %}
+    <meta name='robots' content='noindex, nofollow'/>
+{% endblock %}
+
+
+{% block content %}
+    <section class="content">
+        <div class="container-fluid">
+            <ul class="nav nav-tabs mt-xl-3 mt-5 pt-xl-0 pt-5" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active bg-transparent cart-tab" id="home-tab" data-bs-toggle="tab"
+                            data-bs-target="#cart-tab-pane" type="button" role="tab" aria-controls="cart-tab-pane"
+                            aria-selected="true">
+                        صورت حساب
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <!-- cart -->
+                <form action="{% url 'order:create_order' %}" method="post">
+                    {% h_csrf_token %}
+                    <div class="tab-pane fade show active" id="cart-tab-pane" role="tabpanel" aria-labelledby="home-tab"
+                         tabindex="0">
+                        <div class="row gy-4 my-1">
+                            <div class="col-xl-9">
+                                <div class="content-box">
+                                    <div class="row">
+                                        <div class="col-10">
+                                            <h2 class="h5">
+                                                تکمیل اطلاعات
+                                            </h2>
+                                        </div>
+                                    </div>
+                                    <div class="border-bottom end-item-no-border border-1 my-3 py-3">
+                                        <div class="row">
+                                            <div class="col-lg-12 mb-6 mb-lg-0 pr-lg-4">
+                                                <div class="row">
+                                                    <div class="col-xs-6">
+                                                        <label>نام *</label>
+                                                        <input type="text" class="form-control" name="first_name"
+                                                               required="">
+                                                    </div>
+                                                    <div class="col-xs-6">
+                                                        <label>نام خانوادگی *</label>
+                                                        <input type="text" class="form-control" name="last_name"
+                                                               required="">
+                                                    </div>
+                                                </div>
+                                                <label>آدرس *</label>
+                                                <input type="text" class="form-control" name="address" required=""
+                                                       placeholder="نام محله ، نام خیابان، آپارتمان، سوئیت، واحد و غیره (اختیاری)">
+                                                <div class="row">
+                                                    <div class="col-xs-6">
+                                                        <label>استان *</label>
+                                                        <div class="select-box">
+                                                            <select id="id_province" name="province"
+                                                                    class="form-control"
+                                                                    required>
+                                                                <option value="">انتخاب استان</option>
+                                                                {% for province in provinces %}
+                                                                    <option value="{{ province.pk }}"
+                                                                            name="province">{{ province.name }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-xs-6">
+                                                        <label>شهر *</label>
+                                                        <select id="id_city" class="form-control"
+                                                                name="city" required>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-xs-6">
+                                                        <label>تلفن *</label>
+                                                        <input type="text" class="form-control text-left" name="phone"
+                                                               required="">
+                                                    </div>
+                                                    <div class="col-xs-6">
+                                                        <label>کد پستی *</label>
+                                                        <input type="text" class="form-control text-left"
+                                                               name="post_code"
+                                                               required="">
+                                                    </div>
+                                                </div>
+
+
+                                                <div class="col-lg-12">
+                                                    <div class="form-group">
+                                                        <label>انتخاب لوکیشن</label>
+                                                        <div class="form-group"
+                                                             style="width: 1px;height: 1px;visibility: hidden;">
+                                                            {#                        <div class="form-group">#}
+                                                            <p style="font-size:18px; color:blue;">Marker Location:</p>
+                                                            <div>
+                                                                <div>Lat:</div>
+                                                                <input name="clk_lat1" id="clk_lat1"
+                                                                       value="{{ shop_loc.latitude }}">
+                                                                <div>Lng:</div>
+                                                                <input name="clk_lng1" id="clk_lng1"
+                                                                       value="{{ shop_loc.longitude }}">
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="map" id="map"
+                                                             style="width: auto; height: 400px; margin: 20px 20px"></div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3">
+                                <div class="cart-canvases position-sticky top-0">
+                                    <div class="item">
+                                        <div class="factor">
+
+                                            <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                                <h5 class="fw-bold mb-0 h6">
+                                                    قیمت بدون تخفیف
+                                                </h5>
+                                                <p class="mb-0 font-17">
+                                                    {{ cart.get_total_price|intcomma:False }}
+                                                    تومان
+                                                </p>
+                                            </div>
+
+                                            <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                                <h5 class="fw-bold mb-0 h6">تخفیف کالا ها</h5>
+                                                <p class="mb-0 font-18 text-danger fw-bold">
+                                                    {% if request.session.coupon_discount %}
+                                                        {{ request.session.coupon_discount|intcomma:False }}
+                                                        تومان
+                                                    {% else %}
+                                                        0
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+
+                                            <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                                <h5 class="fw-bold mb-0 h6">حجم کل:</h5>
+                                                <p class="mb-0 font-18 text-danger fw-bold">
+                                                    {{ cart.get_total_weight }}
+                                                    گرم
+                                                </p>
+                                            </div>
+
+                                            <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                                <h5 class="fw-bold mb-0 h6">
+                                                    محاسبه حمل و نقل (بر اساس وزن):
+                                                </h5>
+                                                <p class="mb-0 font-18 text-danger fw-bold">
+                                                    {{ cart.get_total_weight_price|intcomma:False }}
+                                                    تومان
+                                                </p>
+                                            </div>
+
+                                            <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                                <h5 class="fw-bold mb-0 h6">مجموع</h5>
+                                                <p class="mb-0 font-18">
+                                                    {{ cart.get_total_price_with_weight_and_coupon|intcomma:False }}
+                                                </p>
+                                            </div>
+
+                                            <div class="alert alert-info d-flex factor-item mb-3 align-items-center justify-content-between">
+                                                <p>
+                                                    ارسال ۳ تا ۵ روز کاری می‌باشد
+                                                </p>
+                                            </div>
+                                            <div class="action mt-3 d-flex align-items-center justify-content-center">
+                                                <button type="submit"
+                                                        class="btn main-color-two-bg text-white py-2 rounded-3 rounded-3 d-block w-100">
+                                                    تسویه حساب
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted d-inline-block my-2 font-13 lh-lg">
+                                        هزینه این سفارش هنوز پرداخت نشده‌ و در صورت اتمام موجودی، کالاها از سبد حذف
+                                        می‌شوند
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="{% static 'shop/js/jquery-3.7.1.min.js' %}"></script>
+
+
+    <script>
+        // add a tile layer to our map
+        var url = 'http://{s}.tile.osm.org/{z}/{x}/{y}.png';
+        var attr = '&copy; <a href="http://openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            osm = L.tileLayer(url, {
+                maxZoom: 18,
+                attribution: attr
+            });
+
+
+        // initialize the map
+        var map = L.map('map').setView([32.7219, 55.3347], 5).addLayer(osm);
+
+        // current shop location
+        L.marker([document.getElementById('clk_lat1').value, document.getElementById('clk_lng1').value]).addTo(map)
+
+        // click event
+        map.on('click', onMapClick);
+
+        // markers storage
+        var markers = [];
+
+        // Script for adding marker on map click
+        function onMapClick(e) {
+
+            var geojsonFeature = {
+                "type": "Feature",
+                "properties": {},
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [e.latlng.lat, e.latlng.lng]
+                }
+            }
+            // remove previous marker
+            if (markers.length > 0) {
+                map.removeLayer(markers.pop());
+            }
+            var marker;
+
+            L.geoJson(geojsonFeature, {
+
+                pointToLayer: function (feature, latlng) {
+
+                    marker = L.marker(e.latlng, {
+
+                        title: "Resource Location",
+                        alt: "Resource Location",
+                        riseOnHover: true,
+                        draggable: true,
+
+                    });
+                    markers.push(marker)
+
+                    return marker;
+                }
+            }).addTo(map);
+
+            var lat = (e.latlng.lat);
+            var lng = (e.latlng.lng);
+            var newLatLng = new L.LatLng(lat, lng);
+            // alert(newLatLng);
+            document.getElementById('clk_lat1').value = lat;
+            document.getElementById('clk_lng1').value = lng;
+        }
+    </script>
+
+
+    <script>
+        $("#id_province").change(function () {
+            const url = $("order-form").attr("data-cities-url");
+            const provinceId = $(this).val();
+
+            $.ajax({
+                url: '{% url "order:load_cities" %}',
+                data: {
+                    'province_id': provinceId
+                },
+                success: function (data) {
+                    $("#id_city").html(data);
+                },
+                error: function (error_data) {
+                    console.log("error")
+                    console.log(error_data)
+                }
+            })
+        })
+
+    </script>
+{% endblock %}

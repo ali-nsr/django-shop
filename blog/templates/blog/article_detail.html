@@ -1,0 +1,564 @@
+{% extends 'blog/base.html' %}
+{% load static cache base_tags %}
+
+
+{% block blog_meta_title %}
+    {{ article.meta_title }}
+{% endblock %}
+
+{% block blog_meta_description %}
+    {{ article.meta_description }}
+{% endblock %}
+
+{% block blog_meta_keywords %}
+    {{ article.meta_keywords }}
+{% endblock %}
+
+{% block blog_canonical %}https://{{ request.get_host }}{{ request.get_full_path }}{% endblock %}
+
+{% block blog_property %}
+    {% cache 3600 "blog_property" article.id %}
+        <meta property="og:type" content="article"/>
+        <meta property="og:title" content="{{ article.title }}"/>
+        <meta property="og:description" content="{{ article.short_description }}"/>
+        <meta property="og:url" content="https://{{ request.get_host }}{{ request.get_full_path }}"/>
+        <meta property="og:image" content="https://{{ request.get_host }}{{ article.image.url }}"/>
+        <meta property="og:site_name" content="مجله سلامت فروشگاه"/>
+
+        <meta property="article:published_time" content="{{ article.created_date }}"/>
+        <meta property="article:modified_time" content="{{ article.updated_date }}"/>
+        <meta property="article:section" content="{{ article.categories.first.title }}"/>
+        {% for tag in article.tags.all %}
+            <meta property="article:tag" content="{{ tag.title }}"/>
+        {% endfor %}
+    {% endcache %}
+
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "{% firstof canonical_url request.build_absolute_uri article.get_absolute_url %}"
+  },
+
+  "headline": "{{ article.meta_title|default:article.title|truncatechars:110|escapejs }}",
+  "description": "{{ article.meta_description|default:article.short_description|truncatechars:300|escapejs }}",
+  "inLanguage": "fa-IR",
+  "isAccessibleForFree": true,
+
+  "url": "{% firstof canonical_url request.build_absolute_uri article.get_absolute_url %}",
+
+  "image": [
+    {
+      "@type": "ImageObject",
+      "url": "{{ article.image.url }}",
+      "caption": "{{ article.image_alt|escapejs }}"
+    }{% if article.thumbnail %},
+    {
+      "@type": "ImageObject",
+      "url": "{{ article.thumbnail.url }}",
+      "caption": "{{ article.image_alt|escapejs }}"
+    }{% endif %}
+        ],
+
+        "datePublished": "{{ article.created_date|date:'c' }}",
+  "dateModified": "{{ article.updated_date|date:'c' }}",
+
+  "author":
+        {% if article.author %}
+            { "@type": "Person", "name": "{{ article.author.get_full_name|default:article.author.username|escapejs }}" }
+        {% else %}
+            { "@type": "Organization", "name": "{% firstof site_name 'فروشگاه' %}" }
+        {% endif %},
+
+  "publisher": {
+    "@type": "Organization",
+    "name": "{% firstof site_name 'فروشگاه' %}",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "{% static 'shop/images/logo.png' %}"
+    }
+  },
+
+  "articleSection": [
+        {% for c in article.categories.all %}"{{ c.title|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}
+        ],
+
+        "keywords": "{% if article.meta_keywords %}{{ article.meta_keywords|escapejs }}{% else %}
+        {% for t in article.tags.all %}{{ t.title|default:t.name|escapejs }}{% if not forloop.last %}, {% endif %}
+        {% endfor %}{% endif %}",
+
+  "interactionStatistic": {
+    "@type": "InteractionCounter",
+    "interactionType": { "@type": "https://schema.org/ViewAction" },
+    "userInteractionCount": {{ article.views_count|default:0 }}
+        }{% if article.content %},
+  "articleBody": "{{ article.content|striptags|truncatechars:5000|escapejs }}"
+    {% endif %}
+        }
+    </script>
+
+{% endblock %}
+
+{% block blog_custom_css %}
+    <link rel="stylesheet" href="{% static 'blog/assets/custom/custom.css' %}">
+{% endblock %}
+
+{% block blog_custom_js %}
+    <script src="{% static 'blog/assets/custom/custom.js' %}"></script>
+{% endblock %}
+
+
+{% block main %}
+    <style>
+        img {
+            max-width: 100% !important;
+            height: auto !important;
+        }
+
+        table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            text-align: center !important;
+            font-size: 14px !important;
+            display: block !important;
+            overflow-x: auto !important;
+            white-space: nowrap !important;
+        }
+
+
+        h2 {
+            font-size: 20px !important;
+        }
+
+        h3 {
+            font-size: 18px !important;
+        }
+
+        h4 {
+            font-size: 16px !important;
+        }
+
+        h5 {
+            font-size: 14px !important;
+        }
+
+        h6 {
+            font-size: 12px !important;
+        }
+
+        h2, h3, h4, h5, h6 {
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+    </style>
+    <div class="archives post post1 padding-top-30">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="bridcrumb">
+                        <a href="{% url 'blog:index' %}">وبلاگ</a>
+                        /
+                        {% for category in article.categories.all %}
+                            {% cache 8600 'blog_article_detail_categories' category.id %}
+                                <a href="{% url 'blog:category-list' category.slug %}"
+                                   class="mx-1"> {{ category.title }}</a>
+                            {% endcache %}
+                            /
+                        {% endfor %}
+                        <span>
+                            {% cache 8600 'blog_article_detail_title' article.id %}
+                                {{ article.title }}
+                            {% endcache %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="space-30"></div>
+            <div class="row">
+                <div class="col-md-12 col-lg-12">
+                    <div class="shadow6">
+                        <div class="padding20 white_bg">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="page_comments">
+                                        <ul class="inline">
+                                            {% for category in article.categories.all %}
+                                                {% cache 8600 'blog_article_detail_categories' category.id %}
+                                                    <li class="page_category">{{ category.title }}</li>
+                                                {% endcache %}
+                                                /
+                                            {% endfor %}
+                                            <li><i class="fas fa-comment"></i>{{ article.comments_count }}</li>
+                                            <li><i class="fas fa-eye"></i>{{ article.views_count }}</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-30"></div>
+                            <div class="single_post_heading">
+                                {% cache 8600 'blog_article_detail_title' article.id %}
+                                    <h1>{{ article.title }}</h1>
+                                {% endcache %}
+                                <div class="space-10"></div>
+                                {% cache 8600 'blog_article_detail_short_description' article.id %}
+                                    <p>{{ article.short_description }}</p>
+                                {% endcache %}
+                            </div>
+                            <div class="space-20"></div>
+                            <div class="row">
+                                <div class="col-lg-6 align-self-center">
+                                    <div class="author">
+                                        {#                                        <div class="author_img">#}
+                                        {#                                            <div class="author_img_wrap">#}
+                                        {#                                                <img src="assets/img/author/author2.png" alt="">#}
+                                        {#                                            </div>#}
+                                        {#                                        </div>#}
+                                        {#                                        <a href="#">{{ article.author }}</a>#}
+                                        <ul>
+                                            <li>
+                                                {% cache 8600 'blog_article_detail_created_date' article.id %}
+                                                    {{ article.created_date|to_jalali_date }}
+                                                {% endcache %}
+                                            </li>
+                                            <li>
+                                                {% cache 8600 'blog_article_detail_updated_date' article.id %}
+                                                    بروز شده در
+                                                    {{ article.updated_date|to_jalali_date }}
+                                                {% endcache %}
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 align-self-center">
+                                    <div class="author_social inline text-right">
+                                        <ul>
+                                            <li><a href="#"><i class="fab fa-instagram"></i></a>
+                                            </li>
+                                            <li><a href="#"><i class="fab fa-facebook-f"></i></a>
+                                            </li>
+                                            <li><a href="#"><i class="fab fa-youtube"></i></a>
+                                            </li>
+                                            <li><a href="#"><i class="fab fa-instagram"></i></a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-20"></div>
+                        </div>
+                        {% cache 8600 'blog_article_detail_image' article.id %}
+                            <img src="{{ article.image.url }}" alt="image" class="w-100" loading="lazy">
+                        {% endcache %}
+
+                        <div class="padding20 white_bg">
+                            <div class="space-40"></div>
+
+                            <div class="col-12 mt-2 mb-2">
+                                <button class="btn btn-info btn-block" type="button" data-toggle="collapse"
+                                        data-target="#multiCollapseExample1" aria-expanded="false"
+                                        aria-controls="multiCollapseExample1">
+                                    <strong>
+                                        نمایش فهرست
+                                        <i class="fa fa-list-alt"></i>
+                                    </strong>
+                                </button>
+
+                                <div class="card-body collapse multi-collapse" id="multiCollapseExample1">
+                                    <ul class="m-auto">
+                                        {% for t in htags %}
+                                            <li class="m-auto" style="list-style-type: circle">
+                                                <a class="card-link text-info"
+                                                   href="#{{ forloop.counter }}">{{ t }}</a>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {% cache 8600 'blog_article_detail_content' article.id %}
+                                {{ article.content|safe }}
+                            {% endcache %}
+
+                            <div class="space-40"></div>
+                            <div class="tags">
+                                <ul class="inline">
+                                    <li class="tag_list"><i class="fas fa-tag"></i> برچسب ها</li>
+                                    {% for tag in article.tags.all %}
+                                        {% cache 8600 'blog_article_detail_tags' tag.id %}
+                                            <li>
+                                                <a href="#">{{ tag.title }}</a>
+                                            </li>
+                                        {% endcache %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-30"></div>
+                    <div class="next_prev">
+                        <div class="row">
+                            {% if article.get_previous_by_created_date %}
+                                {% cache 8600 'blog_article_detail_previous' article.get_previous_by_created_date.id %}
+                                    <div class="col-lg-6 align-self-center">
+                                        <div class="next_prv_single padding20 shadow6 next_prv_single3">
+                                            <p>مقاله قبلی &nbsp; <i class="fas fa-angle-right"></i>
+                                            </p>
+                                            <h3>
+                                                <a href="{% url 'blog:article-detail' article.get_previous_by_created_date.slug %}">
+                                                    {{ article.get_previous_by_created_date.title }}
+                                                </a>
+                                            </h3>
+                                        </div>
+                                    </div>
+                                {% endcache %}
+                            {% endif %}
+                            {% if article.get_next_by_created_date %}
+                                {% cache 8600 'blog_article_detail_next' article.get_next_by_created_date.id %}
+                                    <div class="col-lg-6 align-self-center">
+                                        <div class="next_prv_single padding20 shadow6 next_prv_single3">
+                                            <p>مقاله بعدی &nbsp; <i class="fas fa-angle-right"></i>
+                                            </p>
+                                            <h3>
+                                                <a href="{% url 'blog:article-detail' article.get_next_by_created_date.slug %}">
+                                                    {{ article.get_next_by_created_date.title }}
+                                                </a>
+                                            </h3>
+                                        </div>
+                                    </div>
+                                {% endcache %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {#                <div class="col-md-6 col-lg-4">#}
+                {##}
+                {#                    <div class="follow_box widget mb30">#}
+                {#                        <h2 class="widget-title">دنبال کردن ما </h2>#}
+                {#                        <div class="social_shares">#}
+                {#                            <a class="single_social social_facebook" href="#"> <span class="follow_icon"><i#}
+                {#                                    class="fab fa-facebook-f"></i></span>#}
+                {#                                34,456 <span class="icon_text">هوادار </span>#}
+                {#                            </a>#}
+                {#                            <a class="single_social social_twitter" href="#"> <span class="follow_icon"><i#}
+                {#                                    class="fab fa-twitter"></i></span>#}
+                {#                                34,456 <span class="icon_text">فالوور </span>#}
+                {#                            </a>#}
+                {#                            <a class="single_social social_youtube" href="#"> <span class="follow_icon"><i#}
+                {#                                    class="fab fa-youtube"></i></span>#}
+                {#                                34,456 <span class="icon_text">مشترک </span>#}
+                {#                            </a>#}
+                {#                            <a class="single_social social_instagram" href="#"> <span class="follow_icon"><i#}
+                {#                                    class="fab fa-instagram"></i></span>#}
+                {#                                34,456 <span class="icon_text">فالوور </span>#}
+                {#                            </a>#}
+                {#                            <a class="single_social social_vimeo" href="#"> <span class="follow_icon"><i#}
+                {#                                    class="fab fa-vimeo-v"></i></span>#}
+                {#                                34,456 <span class="icon_text">فالوور </span>#}
+                {#                            </a>#}
+                {#                            <a class="single_social social_medium" href="#"> <span class="follow_icon"><i#}
+                {#                                    class="fab fa-medium-m"></i></span>#}
+                {#                                34,456 <span class="icon_text">فالوور </span>#}
+                {#                            </a>#}
+                {#                        </div>#}
+                {#                    </div>#}
+                {##}
+                {##}
+                {#                    <div class="widget tab_widgets mb30">#}
+                {#                        <h4 class="widget-title">آخرین مقالات</h4>#}
+                {#                        {% for article in latest_articles %}#}
+                {#                            {% cache 8600 'blog_article_latest_articles' article.id %}#}
+                {#                                <div class="single_post widgets_small">#}
+                {#                                    <div class="post_img">#}
+                {#                                        <div class="img_wrap">#}
+                {#                                            <img src="{{ article.thumbnail.url }}" alt="{{ article.image_alt }}">#}
+                {#                                        </div>#}
+                {#                                        <span class="tranding">#}
+                {#                                    <i class="fas fa-bolt"></i>#}
+                {#                                    </span>#}
+                {#                                    </div>#}
+                {#                                    <div class="single_post_text">#}
+                {#                                        <div class="meta2">#}
+                {#                                            <span class="small">{{ article.created_date|to_jalali_date }}</span>#}
+                {#                                        </div>#}
+                {#                                        <h4>#}
+                {#                                            <a href="{% url 'blog:article-detail' article.slug %}">{{ article.title }}</a>#}
+                {#                                        </h4>#}
+                {#                                    </div>#}
+                {#                                </div>#}
+                {#                                {% if forloop.first %}#}
+                {#                                    <div class="space-15"></div>#}
+                {#                                    <div class="border_black"></div>#}
+                {#                                    <div class="space-15"></div>#}
+                {#                                {% elif forloop.last %}#}
+                {#                                {% else %}#}
+                {#                                    <div class="space-15"></div>#}
+                {#                                    <div class="border_black"></div>#}
+                {#                                    <div class="space-15"></div>#}
+                {#                                {% endif %}#}
+                {#                            {% endcache %}#}
+                {#                        {% endfor %}#}
+                {##}
+                {#                    </div>#}
+                {##}
+                {#                    <div class="banner2 mb30">#}
+                {#                        <a href="#">#}
+                {#                            <img src="{% static 'blog/' %}assets/img/bg/sidebar-1.png" alt="">#}
+                {#                        </a>#}
+                {#                    </div>#}
+                {##}
+                {#                </div>#}
+            </div>
+        </div>
+    </div>
+
+    <div class="space-30"></div>
+    <div class="fourth_bg padding6030">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="heading">
+                        <h2 class="widget-title">مقالات مرتبط</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                {% for article in related_articles %}
+                    {% cache 8600 'blog_article_related_articles' article.id %}
+                        <div class="col-md-6 col-lg-4">
+                            <div class="single_post post_type3 mb30">
+                                <div class="post_img">
+                                    <a href="{% url 'blog:article-detail' article.slug %}">
+                                        <img src="{{ article.thumbnail.url }}" alt="{{ article.image_alt }}"
+                                             class="w-100" loading="lazy">
+                                    </a>
+                                </div>
+                                <div class="single_post_text">
+                                    <div class="meta3">
+                                        {% for category in article.categories.all %}
+                                            <span>{{ category.title }}</span>
+                                        {% endfor %}
+                                        <span>{{ article.created_date|to_jalali_date }}</span>
+                                    </div>
+                                    <h4>
+                                        <a href="{% url 'blog:article-detail' article.slug %}">
+                                            {{ article.title }}
+                                        </a>
+                                    </h4>
+                                    <div class="space-10"></div>
+                                    <p class="post-p">{{ article.short_description|truncatewords:20 }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endcache %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="space-30"></div>
+
+    {#    <div class="space-30"></div>#}
+    {#    <div class="comment_form2">#}
+    {#        <div class="container">#}
+    {#            <div class="row">#}
+    {#                <div class="col-12 col-lg-10 m-auto">#}
+    {#                    <form action="#">#}
+    {#                        <div class="row">#}
+    {#                            <div class="col-md-6">#}
+    {#                                <input type="text" placeholder="نام کامل">#}
+    {#                            </div>#}
+    {#                            <div class="col-md-6">#}
+    {#                                <input type="text" placeholder="آدرس ایمیل">#}
+    {#                            </div>#}
+    {#                            <div class="col-12">#}
+    {#                                <textarea name="messege" id="messege" cols="30" rows="5"#}
+    {#                                          placeholder="از نظر خود برای ما بگویید"></textarea>#}
+    {#                            </div>#}
+    {#                            <div class="col-12">#}
+    {#                                <input type="button" value="نظر ارسال" class="cbtn2">#}
+    {#                            </div>#}
+    {#                        </div>#}
+    {#                    </form>#}
+    {#                </div>#}
+    {#            </div>#}
+    {#            <div class="space-60"></div>#}
+    {#            <div class="comment_list comment_list2">#}
+    {#                <div class="row">#}
+    {#                    <div class="col-12 col-lg-10 m-auto">#}
+    {#                        <h3>اخبار اخیر سایت</h3>#}
+    {#                        <div class="single_comment white_bg shadow6">#}
+    {#                            <div class="comment_img">#}
+    {#                                <img src="assets/img/author/author2.png" alt="">#}
+    {#                            </div>#}
+    {#                            <div class="row">#}
+    {#                                <div class="col-sm-6"><a href="#">سافت نیوز</a>#}
+    {#                                </div>#}
+    {#                                <div class="col-sm-6">#}
+    {#                                    <div class="replay text-right"><a href="#">پاسخ </a>#}
+    {#                                    </div>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                            <div class="space-5"></div>#}
+    {#                            <p>ما در هر جنبه ای از چگونگی خدمات رسانی به کاربران خود در گذشته سرمایه گذاری کرده#}
+    {#                                ایم..</p>#}
+    {#                        </div>#}
+    {#                        <div class="single_comment white_bg shadow6">#}
+    {#                            <div class="comment_img">#}
+    {#                                <img src="assets/img/author/author2.png" alt="">#}
+    {#                            </div>#}
+    {#                            <div class="row">#}
+    {#                                <div class="col-sm-6"><a href="#">سافت نیوز</a>#}
+    {#                                </div>#}
+    {#                                <div class="col-sm-6">#}
+    {#                                    <div class="replay text-right"><a href="#">پاسخ </a>#}
+    {#                                    </div>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                            <div class="space-5"></div>#}
+    {#                            <p>ما در هر جنبه ای از چگونگی خدمات رسانی به کاربران خود در گذشته سرمایه گذاری کرده#}
+    {#                                ایم..</p>#}
+    {#                        </div>#}
+    {#                        <div class="single_comment white_bg shadow6">#}
+    {#                            <div class="comment_img">#}
+    {#                                <img src="assets/img/author/author2.png" alt="">#}
+    {#                            </div>#}
+    {#                            <div class="row">#}
+    {#                                <div class="col-sm-6"><a href="#">سافت نیوز</a>#}
+    {#                                </div>#}
+    {#                                <div class="col-sm-6">#}
+    {#                                    <div class="replay text-right"><a href="#">پاسخ </a>#}
+    {#                                    </div>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                            <div class="space-5"></div>#}
+    {#                            <p>ما در هر جنبه ای از چگونگی خدمات رسانی به کاربران خود در گذشته سرمایه گذاری کرده#}
+    {#                                ایم..</p>#}
+    {#                        </div>#}
+    {#                        <div class="single_comment inner_cm  white_bg shadow6">#}
+    {#                            <div class="comment_img">#}
+    {#                                <img src="assets/img/author/author2.png" alt="">#}
+    {#                            </div>#}
+    {#                            <div class="row">#}
+    {#                                <div class="col-sm-6"><a href="#">سافت نیوز</a>#}
+    {#                                </div>#}
+    {#                                <div class="col-sm-6">#}
+    {#                                    <div class="replay text-right"><a href="#">پاسخ </a>#}
+    {#                                    </div>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                            <div class="space-5"></div>#}
+    {#                            <p>ما در هر جنبه ای از چگونگی خدمات رسانی به کاربران خود در گذشته سرمایه گذاری کرده#}
+    {#                                ایم..</p>#}
+    {#                        </div>#}
+    {#                        <div class="space-20"></div>#}
+    {#                        <a href="#" class="cbtn2">مطالعه بیشتر</a>#}
+    {#                    </div>#}
+    {#                </div>#}
+    {#            </div>#}
+    {#        </div>#}
+    {#    </div>#}
+    {#    <div class="space-30"></div>#}
+
+{% endblock %}

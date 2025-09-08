@@ -1,0 +1,12 @@
+.category-dropdown .megamenu{
+  display:block !important;        /* columns با block بهتره */
+  max-height: 420px;               /* حد ارتفاع هر ستون */
+  column-fill: auto;               /* پرکردن ستون‌ها تا این ارتفاع */
+  column-width: 240px;             /* عرض تقریبی هر ستون */
+  column-gap: 24px;
+  padding: 12px 16px;
+}
+.category-dropdown .megamenu > li{
+  break-inside: avoid;             /* آیتم نصف نشه بین ستون‌ها */
+  display: inline-block; width:100%;
+}

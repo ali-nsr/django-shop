@@ -1,0 +1,95 @@
+{% load static django_hide %}
+<!DOCTYPE html>
+<html lang="FA-IR" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name='robots' content='noindex, nofollow'/>
+    <title>ورود | فروشگاه</title>
+
+    <link rel="stylesheet" href="{% static 'shop/plugin/swiper/swiper-bundle.min.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/plugin/go-to-top/style.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/plugin/rasta-contact/style.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/css/responsive.css' %}">
+
+</head>
+
+<body class="bg-auth">
+
+<section class="content vh-100">
+    <div class="container-fluid h-100">
+        <div class="auth h-100 d-flex align-items-center">
+            <div class="container-fluid">
+                <div class="auth-items">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-4">
+                            <div class="auth-form shadow-xl rounded-3  mt-5 bg-white">
+                                <div class="auth-form-title header-logo d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
+                                    <h2 class="text-center h4 text-muted title-font">ورود</h2>
+                                    <a href="{% url 'shop:index' %}">
+                                        <img src="{% static 'shop/image/logo.png' %}" class="auth-logo"
+                                             alt="ورود به فروشگاه">
+                                    </a>
+                                </div>
+                                <form id="form-auth" action="{% url 'accounts:login' %}" method="post" class="py-3">
+                                    {% h_csrf_token %}
+                                    <div class="comment-item mb-4">
+                                        <input type="number" name="phone" class="form-control" id="username" required>
+                                        <label for="username" class="form-label label-float">شماره تلفن خود را
+                                            وارد
+                                            کنید</label>
+                                    </div>
+                                    <div class="comment-item mb-4 position-relative step-passwd" style="">
+                                        <input type="password" name="password" class="form-control" id="passwd" required>
+                                        <label for="passwd" class="form-label label-float">رمز عبور خود را
+                                            وارد
+                                            کنید</label>
+                                        {#                                        <div class="inline-btn-text">#}
+                                        {#                                            <a href="sending-code.html" class="btn border-0 main-color-two-bg text-white">ورود با#}
+                                        {#                                                پیامک</a>#}
+                                        {#                                        </div>#}
+                                    </div>
+                                    <div class="text-center">
+                                        <button type="submit" class="btn main-color-two-bg text-white w-100 py-3">ورود
+                                        </button>
+                                    </div>
+                                </form>
+
+                            </div>
+                            <p class="loginTermsDesc lh-lg mt-3">
+                                رمز عبور خود را
+                                <a class="underlined fw-bold" href="{% url 'accounts:forgot-password' %}">
+                                    فراموش
+                                </a>
+                                کرده‌ام.
+                            </p>
+                            <p class="loginTermsDesc lh-lg mt-3">
+                                میخواهم
+                                <a class="underlined fw-bold" href="{% url 'accounts:register' %}">
+                                    ثبت نام
+                                </a>
+                                کنم.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<script src="{% static 'shop/js/modernizr-3.11.2.min.js' %}"></script>
+<script src="{% static 'shop/js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'shop/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'shop/js/app.js' %}"></script>
+<script src="{% static 'shop/sweetalert/sweetalert2@11.js' %}"></script>
+
+{% include 'messages.html' %}
+
+</body>
+
+</html>

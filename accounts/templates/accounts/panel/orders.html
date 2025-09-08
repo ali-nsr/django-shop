@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% load static base_tags humanize %}
+
+{% block content %}
+    <section class="content my-xl-3 my-5 py-xl-4 py-5">
+        <div class="container-fluid">
+            <div class="row gy-3">
+                <!-- side nav -->
+                <div class="col-xl-3">
+                    <!--   start panel menu mobile  -->
+                    {% include 'accounts/panel/sidebar_responsive.html' %}
+                    <!--   end panel menu mobile   -->
+
+                    <!--   start panel menu desktop  -->
+                    {% include 'accounts/panel/sidebar.html' %}
+                    <!--   end panel menu desktop  -->
+                </div>
+                <!-- main content -->
+                <div class="col-xl-9">
+                    <div class="section-title mb-3">
+                        <div class="section-title-title">
+                            <h2 class="fw-900 h4">آخرین<span class="with-highlight ms-1">سفارشات</span>
+                            </h2>
+                            <div class="Dottedsquare"></div>
+                        </div>
+                    </div>
+                    <!-- order -->
+                    <div class="order-widget mt-4">
+                        <ul class="nav nav-tabs mt-3 border-0" id="orderTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link active cart-tab" data-bs-toggle="tab" href="#delivered"
+                                   aria-selected="true" role="tab">لیست سفارش ها</a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content mt-3">
+                            <div class="tab-pane fade show active" id="delivered" role="tabpanel">
+                                <div class="orders-container">
+                                    <div class="orders">
+                                    <div class="alert alert-info text-center">
+                                        <strong>
+                                            سفارش های پرداخت نشده بعد از ۸ ساعت پاک خواهند شد.
+                                        </strong>
+                                    </div>
+                                        {% for order in orders %}
+                                            <div class="order-item">
+                                                <a href="">
+                                                    <div class="order-item-status">
+                                                        <div class="order-item-status-item">
+                                                            <p>
+                                                                <i class="bi bi-bag-fill"></i>
+                                                                <span>
+                                                                    {{ order.get_status_display }}
+                                                                </span>
+                                                            </p>
+                                                        </div>
+                                                        <div class="order-item-status-item">
+                                                            <p><i class="bi bi-arrow-left pointer text-dark"></i>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="order-item-detail">
+                                                        <ul class="nav">
+                                                            <li class="nav-item text-muted">
+                                                                {{ order.created_date|to_jalali_datetime }}
+                                                            </li>
+                                                            <li class="nav-item">
+                                                                <span class="text-mute">کد سفارش</span>
+                                                                <strong>{{ order.order_code }}</strong>
+                                                            </li>
+                                                            <li class="nav-item">
+                                                                <span class="text-mute">مبلغ</span>
+                                                                <strong>
+                                                                    {{ order.total|intcomma:False }}
+                                                                    تومان
+                                                                </strong>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="order-item-product-list">
+                                                        {% for item in order.item_orders.all %}
+                                                            <div class="order-item-product-list-item">
+                                                                <img src="{{ item.variant.product.thumbnail.url }}"
+                                                                     alt=""
+                                                                     class="img-thumbnail" width="70" height="70">
+                                                            </div>
+                                                        {% endfor %}
+                                                    </div>
+                                                    <div class="order-item-show">
+                                                        <p>
+                                                            <a href="{% url 'accounts:order-detail' order.id %}"
+                                                               class="btn btn-success">
+                                                                <i class="bi bi-card-list"></i>
+                                                                مشاهده جزییات
+                                                            </a>
+                                                        </p>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        {% empty %}
+                                            <div class="empty-state">
+                                                <img alt="جعبه خالی" src="{% static 'shop/image/no-food.gif' %}"
+                                                     loading="lazy">
+                                                <p class="mt-2 text-muted">هیچ سفارشی ندارید.</p></div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

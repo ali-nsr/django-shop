@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static humanize base_tags django_hide %}
+
+{% block meta_title %}
+    سبد خرید
+{% endblock %}
+
+{% block meta_robots %}
+    <meta name='robots' content='noindex, nofollow'/>
+{% endblock %}
+
+{% block content %}
+    <section class="content">
+        <div class="container-fluid">
+            <ul class="nav nav-tabs mt-xl-3 mt-5 pt-xl-0 pt-5" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active bg-transparent cart-tab" id="home-tab" data-bs-toggle="tab"
+                            data-bs-target="#cart-tab-pane" type="button" role="tab" aria-controls="cart-tab-pane"
+                            aria-selected="true">سبد خرید
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <!-- cart -->
+                <div class="tab-pane fade show active" id="cart-tab-pane" role="tabpanel" aria-labelledby="home-tab"
+                     tabindex="0">
+                    <div class="row gy-4 my-1">
+                        <div class="col-xl-9">
+                            <div class="content-box">
+                                <div class="row">
+                                    <div class="col-10">
+                                        <h2 class="h5">
+                                            سبد خرید شما
+                                            <small class="text-muted mt-3 d-inline-block font-16 ms-2">
+                                                ({{ cart.get_item_count }} کالا)
+                                            </small>
+                                        </h2>
+                                    </div>
+                                </div>
+                                {% for obj in cart %}
+                                    <div class="border-bottom end-item-no-border border-1 my-3 py-3">
+                                        <div class="row">
+                                            <div class="col-xl-2">
+                                                <div class="card-img">
+                                                    <img src="{{ obj.variant.product.thumbnail.url }}"
+                                                         class="img-thumbnail h-150-px w-150-px object-fit-cover"
+                                                         alt="">
+                                                </div>
+                                                <div class="w-100 d-flex justify-content-start mt-3 align-items-center">
+                                                    <div class="counter">
+                                                        <label>
+                                                            <div class="input-group bootstrap-touchspin bootstrap-touchspin-injected">
+                                                                <form action="{% url 'cart:decrease-qty' obj.variant.id %}"
+                                                                      method="post">
+                                                                    {% h_csrf_token %}
+                                                                    <span class="input-group-btn input-group-prepend">
+                                                                        <button class="btn-counter waves-effect waves-light bootstrap-touchspin-down"
+                                                                                type="submit">
+                                                                            -
+                                                                        </button>
+                                                                    </span>
+                                                                </form>
+
+                                                                <form action="{% url 'cart:increase-qty' obj.variant.id %}"
+                                                                      method="post">
+                                                                    {% h_csrf_token %}
+                                                                    <span class="input-group-btn input-group-append">
+                                                                        <button class="btn-counter waves-effect waves-light bootstrap-touchspin-up"
+                                                                                type="submit">
+                                                                        +
+                                                                        </button>
+                                                                    </span>
+                                                                </form>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-xl-10">
+                                                <h3 class="mb-3 font-16">
+                                                    {{ obj.variant.product.title }}
+                                                </h3>
+
+
+                                                <div class="cart-item-feature d-flex flex-column align-items-start flex-wrap">
+                                                    <div class="item d-flex align-items-center">
+                                                        <div class="icon"><i class="bi bi-cart"></i></div>
+                                                        <div class="seller-name mx-2">
+                                                            تعداد
+                                                            :
+                                                            {{ obj.quantity }}
+                                                        </div>
+                                                        <div class="seller-name text-muted"></div>
+                                                    </div>
+                                                    {% if obj.variant.product.product_type == 'variable' %}
+                                                        {% if obj.variant.variable_type_1 %}
+                                                            <div class="item d-flex align-items-center">
+                                                                <div class="icon"><i class="bi bi-list"></i></div>
+                                                                <div class="seller-name mx-2">
+                                                                    {{ obj.variant.variable_type_1.title }}
+                                                                    :
+                                                                    {{ obj.variant.variable_variant_1.title }}
+                                                                </div>
+                                                                <div class="seller-name text-muted"></div>
+                                                            </div>
+                                                        {% endif %}
+                                                        {% if obj.variant.variable_type_2 %}
+                                                            <div class="item d-flex align-items-center">
+                                                                <div class="icon"><i class="bi bi-list"></i></div>
+                                                                <div class="seller-name mx-2">
+                                                                    {{ obj.variant.variable_type_2.title }}
+                                                                    :
+                                                                    {{ obj.variant.variable_variant_2.title }}
+                                                                </div>
+                                                                <div class="seller-name text-muted"></div>
+                                                            </div>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </div>
+
+                                                <div class="d-flex align-items-end justify-content-between">
+                                                    <div class="product-box-suggest-price my-2  d-flex align-items-start flex-column justify-content-start">
+                                                        {% if obj.variant.discount %}
+                                                            <del class="font-16 my-2">
+                                                                {{ obj.variant.unit_price|intcomma:False }}
+                                                                تومان
+                                                            </del>
+                                                        {% endif %}
+                                                        <ins class="font-25 ms-0">
+                                                            {% widthratio obj.variant.total_price 1 obj.quantity as price %}
+                                                            {{ price|intcomma:False }}
+                                                            <span>تومان</span>
+                                                        </ins>
+                                                    </div>
+                                                    <a href="{% url 'cart:remove-from-cart' obj.variant.id %}"
+                                                       class="main-color-two-color">
+                                                        <i class="bi bi-trash fs-6 text-danger"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <div class="text-center">
+                                        <img src="{% static 'shop/image/cart/empty-cart.svg' %}" alt="سبد خرید">
+                                        <h6>سبد خرید شما خالی است!</h6>
+                                        <p class="text-muted mt-3">می‌توانید برای مشاهده محصولات بیشتر به صفحات زیر
+                                            بروید.</p>
+                                    </div>
+                                {% endfor %}
+
+
+                                {% if request.session.coupon_discount %}
+                                    <form action="{% url 'coupon:delete-coupon' %}" method="post">
+                                        {% h_csrf_token %}
+                                        <div class="cart-actions mb-6 pt-4">
+                                            <button type="submit"
+                                                    class="btn btn-danger w-100 text-white btn-outline btn-remove btn-md btn-rounded"
+                                                    style="color: red">
+                                                حذف کد تخفیف
+                                            </button>
+                                        </div>
+                                    </form>
+                                {% endif %}
+
+                                {% if not request.session.coupon_discount %}
+                                    <div class="cart-coupon-box mb-8">
+                                        <form action="{% url 'coupon:apply-coupon' %}" method="post">
+                                            {% h_csrf_token %}
+                                            <h4 class="title coupon-title ls-m"> کد تخفیف</h4>
+                                            <input type="text" name="coupon_code"
+                                                   class="input-text form-control text-grey ls-m mb-4"
+                                                   id="coupon_code" value="" placeholder="کد تخفیف را وارد کنید"
+                                                   required>
+                                            <button type="submit"
+                                                    class="btn btn-success w-100 btn-md btn-rounded btn-outline">
+                                                اعمال تخفیف
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                        <div class="col-xl-3">
+                            <div class="cart-canvases position-sticky top-0">
+                                <div class="item">
+                                    <div class="factor">
+
+                                        <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                            <h5 class="fw-bold mb-0 h6">
+                                                قیمت بدون تخفیف
+                                            </h5>
+                                            <p class="mb-0 font-17">
+                                                {{ cart.get_total_price|intcomma:False }}
+                                                تومان
+                                            </p>
+                                        </div>
+
+                                        <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                            <h5 class="fw-bold mb-0 h6">تخفیف کالا ها</h5>
+                                            <p class="mb-0 font-18 text-danger fw-bold">
+                                                {% if request.session.coupon_discount %}
+                                                    {{ request.session.coupon_discount|intcomma:False }}
+                                                    تومان
+                                                {% else %}
+                                                    0
+                                                {% endif %}
+                                            </p>
+                                        </div>
+
+                                        <div class="d-flex factor-item mb-3 align-items-center justify-content-between">
+                                            <h5 class="fw-bold mb-0 h6">مجموع</h5>
+                                            <p class="mb-0 font-18">
+                                                {% if request.session.coupon_discount %}
+                                                    {{ cart.get_total_price|sub_two_int:request.session.coupon_discount|intcomma:False }}
+                                                    تومان
+                                                {% else %}
+                                                    {{ cart.get_total_price|intcomma:False }}
+                                                    تومان
+                                                {% endif %}
+                                            </p>
+                                        </div>
+
+                                        <div class="action mt-3 d-flex align-items-center justify-content-center">
+                                            <a href="{% url 'order:checkout' %}" rel="noindex, nofollow"
+                                               class="btn main-color-two-bg text-white py-2 rounded-3 rounded-3 d-block w-100">
+                                                تسویه حساب
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <small class="text-muted d-inline-block my-2 font-13 lh-lg">
+                                    هزینه این سفارش هنوز پرداخت نشده‌ و در صورت اتمام موجودی، کالاها از سبد حذف می‌شوند
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

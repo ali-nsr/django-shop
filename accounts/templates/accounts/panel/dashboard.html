@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% load static base_tags jalali_tags humanize %}
+
+{% block content %}
+    <section class="content my-xl-3 my-5 py-xl-4 py-5">
+        <div class="container-fluid">
+            <div class="row gy-3">
+                <!-- side nav -->
+                <div class="col-xl-3">
+                    <!--   start panel menu mobile  -->
+                    {% include 'accounts/panel/sidebar_responsive.html' %}
+                    <!--   end panel menu mobile   -->
+
+                    <!--   start panel menu desktop  -->
+                    {% include 'accounts/panel/sidebar.html' %}
+                    <!--   end panel menu desktop  -->
+                </div>
+                <!-- main content -->
+                <div class="col-xl-9">
+                    <!-- status card -->
+                    <div class="row gy-3">
+                        <div class="col-md-4">
+                            <div class="status-card d-flex align-items-center">
+                                <i class="bi bi-wallet2"></i>
+                                <div class="ms-3">
+                                    <h6 class="mt-2 text-start">کیف پول</h6>
+                                    <p>موجودی: تومان</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="status-card d-flex align-items-center">
+                                <i class="bi bi-bag-check"></i>
+                                <div class="ms-3">
+                                    <h6 class="mt-2 text-start">سفارش‌ها</h6>
+                                    <p>سفارشی ثبت نشده</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="status-card d-flex align-items-center">
+                                <i class="bi bi-ticket-perforated"></i>
+                                <div class="ms-3">
+                                    <h6 class="mt-2 text-start">تیکت‌ها</h6>
+                                    <p>تیکتی ثبت نشده</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- order -->
+                    <div class="order-widget mt-4">
+                        <h5 class="fw-bold icon-circle">سفارش‌ها</h5>
+
+                        <ul class="nav nav-tabs mt-3 border-0" id="orderTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link cart-tab active" data-bs-toggle="tab" href="#delivered"
+                                   aria-selected="true" role="tab">آخرین سفارش ها</a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content mt-3">
+                            <div class="tab-pane fade active show" id="delivered" role="tabpanel">
+                                <div class="orders-container">
+                                    <div class="orders">
+                                        {% if orders %}
+                                            {% for order in orders %}
+                                                <div class="order-item">
+                                                    <a href="{% url 'accounts:order-detail' order.id %}">
+                                                        <div class="order-item-status">
+                                                            <div class="order-item-status-item">
+                                                                <p>
+                                                                    {% if order.is_paid %}
+                                                                        <i class="bi bi-bag-check-fill"></i>
+                                                                        <span>
+                                                                            پرداخت شده
+                                                                        </span>
+                                                                    {% else %}
+                                                                        <i class="bi bi-bag-x-fill text-danger"></i>
+                                                                        <span>
+                                                                            پرداخت نشده
+                                                                        </span>
+                                                                    {% endif %}
+                                                                </p>
+                                                            </div>
+                                                            <div class="order-item-status-item">
+                                                                <p>
+                                                                    <i class="bi bi-arrow-left pointer text-dark"></i>
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="order-item-detail">
+                                                            <ul class="nav">
+                                                                <li class="nav-item text-muted">
+                                                                    {{ order.created_date|to_jalali_datetime }}
+                                                                </li>
+                                                                <li class="nav-item">
+                                                                    <span class="text-mute">کد سفارش</span>
+                                                                    <strong>{{ order.order_code }}</strong>
+                                                                </li>
+                                                                <li class="nav-item">
+                                                                    <span class="text-mute">مبلغ</span>
+                                                                    <strong>
+                                                                        {{ order.total|intcomma:False }}
+                                                                        تومان
+                                                                    </strong>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="order-item-product-list">
+                                                            {% for item in order.item_orders.all %}
+                                                                <div class="order-item-product-list-item">
+                                                                    <img src="{{ item.variant.product.thumbnail.url }}"
+                                                                         alt=""
+                                                                         class="img-thumbnail" width="70" height="70">
+                                                                </div>
+                                                            {% endfor %}
+                                                        </div>
+                                                        <div class="order-item-show">
+                                                            <p>
+                                                                <a href="{% url 'accounts:order-detail' order.id %}"
+                                                                   class="btn btn-success">
+                                                                    <i class="bi bi-card-list"></i>
+                                                                    مشاهده جزییات
+                                                                </a>
+                                                            </p>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                            {% endfor %}
+                                        {% else %}
+                                            <div class="empty-state">
+                                                <img alt="جعبه خالی" src="{% static 'shop/image/no-food.gif' %}"
+                                                     loading="lazy">
+                                                <p class="mt-2 text-muted">هیچ سفارشی ندارید.</p></div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,23 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /account/
+Disallow: /order/
+Disallow: /products/favourites/
+Disallow: /search/
+Disallow: /search/qs/
+Disallow: /api/
+
+Allow: /product/
+Allow: /category/
+Allow: /brand/
+Allow: /blog/
+
+Allow: *.js
+Allow: *.css
+Allow: *.jpg
+Allow: *.png
+Allow: *.woff
+Allow: *.woff2
+Allow: *.svg
+
+Sitemap: https://domain.com/sitemap.xml

@@ -1,0 +1,89 @@
+{% load static django_hide %}
+<div class="mega-menu menu pb-3 d-lg-block d-none mega-menu-top">
+    <div class="container-fluid">
+        <div class="row position-relative">
+            <!-- mega menu -->
+            <div class="col-xl-6 header-mega-pos z-3 order-xl-4 d-xl-block d-none col-4">
+                <div class="d-flex align-items-center justify-content-start">
+                    <div class="top-menu-menu">
+                        <ul class="navbar-nav align-items-center">
+                            <li class="position-relative m-0"></li>
+                            <li class="nav-item main-menu-head">
+                                <a class="btn text-white btn-xl rounded-4 font-16 main-color-one-bg" href="#">
+                                    <i class="bi bi-grid"></i>
+                                    دسته بندی ها
+                                </a>
+                                <ul class="main-menu mega-container">
+                                    {% for category in categories %}
+                                        <li class="">
+                                            <a href="{% url 'shop:category-list' category.slug %}">
+                                                {% if category.icon %}
+                                                    <i class="{{ category.icon }}"></i>
+                                                {% endif %}
+                                                {{ category.title }}
+                                            </a>
+                                            {% if category.parent == None and category.children %}
+                                                <ul class="main-menu-sub back-menu">
+                                                    {% for cat in category.children %}
+                                                        <li>
+                                                            <a class="title my-flex-baseline"
+                                                               href="{% url 'shop:category-list' cat.slug %}">
+                                                                {{ cat.title }}
+                                                            </a>
+                                                        </li>
+                                                        {% if cat.children %}
+                                                            {% for c in cat.children %}
+                                                                <li>
+                                                                    <a href="{% url 'shop:category-list' c.slug %}">
+                                                                        {{ c.title }}
+                                                                    </a>
+                                                                </li>
+                                                            {% endfor %}
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link border-animate fromCenter" href="{% url 'shop:products' %}">
+                                    <i class="bi bi-list"></i>
+                                    محصولات
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- search and cart-->
+            <div class="col-xl-6 header-search-pos d-xl-block d-none z-3 order-xl-5 col-4">
+                <div class="d-flex justify-content-end align-items-center">
+                    <div class="text-end d-xl-flex w-50 d-none">
+
+                        <label class="d-block w-100 position-relative flex-grow-1">
+                            <form id="search-form" autocomplete="off" action="{% url 'shop:search' %}">
+                                <input id="search-input" type="text" name="q"
+                                       class="form-control search-input py-3 rounded-4 w-100 bg-white"
+                                       placeholder="جستجوی محصول ...">
+                            </form>
+                            <span class="position-absolute me-3 end-0 top-50 translate-middle-y"><i
+                                    class="bi bi-search"></i></span>
+                            <div id="results-box" class="results not-visible"></div>
+                        </label>
+                    </div>
+                    <div class="text-end  add-to-cart-btn-parent">
+                        <a data-bs-toggle="offcanvas" href="#offcanvasCart" role="button" aria-controls="offcanvasCart"
+                           class="btn btn-xl ms-3 rounded-4 font-16 bg-white border-1 focus-ring focus-ring-dark border-dark-subtle z-3">
+                            <i class="bi bi-cart"></i>
+                            <span class="ms-2 add-to-cart-btn-text fw-4">سبد خرید</span>
+                            <span class="badge main-color-one-bg rounded-circle ms-2">{{ cart.get_item_count }}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

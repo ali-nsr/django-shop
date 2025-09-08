@@ -1,0 +1,112 @@
+{% load static %}
+
+<footer class="footer">
+    <div class="container-fluid">
+        <div class="row gy-4">
+            <div class="col-lg-2">
+                <h6 class="fs-2 fw-900 text-center border-top main-color-one-border border-4 border-bottom py-3">
+                    فروشگاه <br>اینترنتی <br>جنگو</h6>
+            </div>
+            <div class="col-lg-4 text-muted font-16 lh-lg text-justify">
+                <div class="product-desc-content">
+                    <input class="read-more-state" id="readMore2" type="checkbox">
+                    <div class="read-more-wrap">
+                        <p>
+                            Lorem ipsum dolor sit amet, consectetur adipisicing elit. A aspernatur beatae consequatur
+                            culpa impedit, inventore labore praesentium quae sint unde!
+                        </p>
+                        <div class="read-more-target">
+                            <p>
+                                Lorem ipsum dolor sit amet, consectetur adipisicing elit. Dignissimos ipsa nam nemo sit
+                                voluptas. Consectetur illo ipsam optio quo unde.
+                            </p>
+                        </div>
+                    </div>
+                    <label class="read-more-trigger" for="readMore2"></label>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="row">
+                    <div class="col-md-6 col-lg-12">
+                        <div class="d-flex align-items-center rounded-5 alert main-color-one-border border">
+                            <div class="w-40-px h-40-px rounded-circle d-flex align-items-center justify-content-center text-center main-color-one-bg">
+                                <i class="bi bi-phone-flip"></i></div>
+                            <div class="ms-3">
+                                <small class="font-14 text-muted">شماره تماس</small>
+                                <h6 class="fw-normal mt-2 text-muted"><span class="fw-900 text-dark">09123456789</span>
+                                </h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-12">
+                        <div class="d-flex mt-2 align-items-center rounded-5 alert main-color-one-border border">
+                            <div class="w-40-px h-40-px d-flex align-items-center justify-content-center text-center rounded-circle main-color-one-bg">
+                                <i class="bi bi-clock"></i></div>
+                            <div class="ms-3">
+                                <small class="font-14 text-muted">ساعت کاری</small>
+                                <h6 class="fw-900 mt-2 text-dark">24 ساعته شبانه روز</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="footer-menu-title">
+                            <h4 class="font-16 icon-circle mb-3">فروشگاه</h4>
+                            <ul class="navbar-nav">
+                                <li class="nav-item"><a href="{% url 'shop:index' %}" class="nav-link mco-hover">فروشگاه
+                                </a></li>
+                                <li class="nav-item"><a href="{% url 'blog:index' %}"
+                                                        class="nav-link mco-hover">وبلاگ</a></li>
+                                <li class="nav-item"><a href="{% url 'shop:contact-us' %}" class="nav-link mco-hover">تماس
+                                    با ما</a></li>
+                                <li class="nav-item"><a href="{% url 'shop:about-us' %}" class="nav-link mco-hover">درباره
+                                    ما</a></li>
+                                <li class="nav-item"><a href="{% url 'shop:faq' %}" class="nav-link mco-hover">سوالات
+                                    متداول</a></li>
+                                <li class="nav-item"><a href="{% url 'shop:rules' %}"
+                                                        class="nav-link mco-hover">قوانین</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="footer-menu-title ms-3">
+                            <h4 class="font-16 icon-circle mb-3">مجوز</h4>
+                            <ul class="navbar-nav">
+                                <li class="nav-item footer-namad-item">
+                                    <a href="{% url 'shop:licenses' %}" class="nav-link text-muted-two"><img
+                                            src="{% static 'shop/image/namad/enamad.png' %}" alt="مجوز">
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="footer-copy-right pt-3 d-flex justify-content-between align-items-center">
+                    <p class="font-16 my-4">کلی حقوق این سایت متعلق به <span class="fw-bold">فروشگاه</span> می باشد
+                    </p>
+                    <div class="footer-contact-link text-center">
+                        <a href="#" role="button" class="btn main-color-two-bg text-white" onclick="topFunction()"><i
+                                class="bi bi-chevron-up"></i></a>
+                    </div>
+                    <nav class="navbar navbar-expand">
+                        <ul class="navbar-nav">
+                            <li class="nav-item"><a href="" class="nav-link text-muted-two"><i
+                                    class="bi bi-instagram"></i></a></li>
+                            <li class="nav-item"><a href="" class="nav-link text-muted-two"><i
+                                    class="bi bi-twitter"></i></a></li>
+                            <li class="nav-item"><a href="" class="nav-link text-muted-two"><i
+                                    class="bi bi-linkedin"></i></a></li>
+                            <li class="nav-item"><a href="" class="nav-link text-muted-two"><i
+                                    class="bi bi-telegram"></i></a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>

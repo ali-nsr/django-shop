@@ -1,0 +1,483 @@
+{% extends 'blog/base.html' %}
+{% load static cache base_tags %}
+
+{% block blog_meta_title %}
+    مجله
+{% endblock %}
+
+{% block blog_meta_description %}
+{% endblock %}
+
+{% block blog_meta_keywords %}
+
+{% endblock %}
+
+{% block blog_canonical %}https://{{ request.get_host }}{{ request.get_full_path }}{% endblock %}
+
+{% block blog_custom_css %}
+    <link rel="stylesheet" href="{% static 'blog/assets/custom/slider.css' %}">
+{% endblock %}
+
+{% block main %}
+    <!-- سکشن: شبکه مقالات مجله مثبت سبز -->
+    <section class="container py-4" dir="rtl">
+        <div class="row">
+
+            <!-- ستون 1: کارت شاخص (یک آیتم) -->
+            {% if special_article_1 %}
+                <div class="col-lg-6 mb-3">
+                    <article class="card border-0 shadow-sm post-card h-100">
+                        <a href="{% url 'blog:article-detail' special_article_1.slug %}"
+                           class="d-block position-relative">
+                            <img class="card-img-top img-fluid"
+                                 src="{{ special_article_1.thumbnail.url }}"
+                                 alt="{{ special_article_1.image_alt }}" loading="lazy">
+                            <h3 class="post-badge">
+                                <a href="{% url 'blog:article-detail' special_article_1.slug %}"
+                                   class="stretched-link text-reset">
+                                    {{ special_article_1.title }}
+                                </a>
+                            </h3>
+                        </a>
+                    </article>
+                </div>
+            {% endif %}
+            <div class="col-lg-6">
+                <div class="row">
+                    {% for article in special_article_others %}
+                        <div class="col-sm-6 mb-3">
+                            <article class="card border-0 shadow-sm post-card h-100">
+                                <a href="{% url 'blog:article-detail' article.slug %}"
+                                   class="d-block position-relative">
+                                    <img class="card-img-top img-fluid"
+                                         src="{{ article.thumbnail.url }}"
+                                         alt="{{ article.image_alt }}" loading="lazy">
+                                    <h3 class="post-badge">
+                                        <a href="{% url 'blog:article-detail' article.slug %}"
+                                           class="stretched-link text-reset">
+                                            {{ article.title }}
+                                        </a>
+                                    </h3>
+                                </a>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+
+
+    <div class="space-30"></div>
+
+    <div class="feature_carousel_area mb40">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="heading">
+                        <h2 class="widget-title">پربازدیدترین</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="feature_carousel owl-carousel nav_style1">
+                        {% for article in most_visited %}
+                            {% cache 8600 'blog_index_most_visited' article.id %}
+                                <div class="single_post post_type6 post_type7">
+                                    <div class="post_img gradient1">
+                                        <a href="{% url 'blog:article-detail' article.slug %}">
+                                            <img src="{{ article.thumbnail.url }}" alt="{{ article.image_alt }}">
+                                        </a>
+                                    </div>
+                                    <div class="single_post_text">
+                                        <div class="meta5">
+                                            {% for category in article.categories.all %}
+                                                <span class="small badge badge-info mx-1">{{ category.title }}</span>
+                                            {% endfor %}
+
+                                            <span class="small text-white">
+                                            {{ article.created_date|to_jalali_date }}
+                                        </span>
+                                        </div>
+                                        <h4>
+                                            <a href="{% url 'blog:article-detail' article.slug %}">
+                                                {{ article.title }}
+                                            </a>
+                                        </h4>
+                                    </div>
+                                </div>
+                            {% endcache %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-30"></div>
+
+
+
+    {#    <div class="half_bg1 mix_area">#}
+    {#        <div class="container">#}
+    {#            <div class="row">#}
+    {#                <div class="col-12">#}
+    {#                    <div class="mix_carousel">#}
+    {##}
+    {#                        <div class="single_mix_carousel owl-carousel nav_style3">#}
+    {#                            <div class="single_post post_type6 post_type9">#}
+    {#                                <div class="post_img gradient1">#}
+    {#                                    <div class="img_wrap">#}
+    {#                                        <a class="play_btn" href="#">#}
+    {#                                            <img src="{% static 'blog/' %}assets/img/bg/black_white1.jpg" alt="">#}
+    {#                                        </a>#}
+    {#                                    </div>#}
+    {#                                    <span class="tranding">#}
+    {#<i class="fas fa-play"></i>#}
+    {#</span>#}
+    {#                                </div>#}
+    {#                                <div class="single_post_text">#}
+    {#                                    <div class="meta"><a href="#">تکنولوژی </a>#}
+    {#                                        <a href="#">فروردین 1400</a>#}
+    {#                                    </div>#}
+    {#                                    <h4><a href="video_post1.html">موفقیت یک شکست خوب غذایی شما را فروتن نمی کند</a>#}
+    {#                                    </h4>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                            <div class="single_post post_type6 post_type9">#}
+    {#                                <div class="post_img gradient1">#}
+    {#                                    <div class="img_wrap">#}
+    {#                                        <a href="#" class="play_btn">#}
+    {#                                            <img src="{% static 'blog/' %}assets/img/bg/black_white2.jpg" alt="">#}
+    {#                                        </a>#}
+    {#                                    </div>#}
+    {#                                    <span class="tranding left">#}
+    {#<i class="fas fa-bolt"></i>#}
+    {#</span>#}
+    {#                                </div>#}
+    {#                                <div class="single_post_text">#}
+    {#                                    <div class="meta"><a href="#">تکنولوژی </a>#}
+    {#                                        <a href="#">فروردین 1400</a>#}
+    {#                                    </div>#}
+    {#                                    <h4><a href="post1.html">موفقیت یک شکست خوب غذایی شما را فروتن نمی کند</a></h4>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                            <div class="single_post post_type6 post_type9">#}
+    {#                                <div class="post_img gradient1">#}
+    {#                                    <div class="img_wrap">#}
+    {#                                        <a href="#" class="play_btn">#}
+    {#                                            <img src="{% static 'blog/' %}assets/img/bg/black_white2.jpg" alt="">#}
+    {#                                        </a>#}
+    {#                                    </div>#}
+    {#                                    <span class="tranding left">#}
+    {#<i class="fas fa-bolt"></i>#}
+    {#</span>#}
+    {#                                </div>#}
+    {#                                <div class="single_post_text">#}
+    {#                                    <div class="meta"><a href="#">تکنولوژی </a>#}
+    {#                                        <a href="#">فروردین 1400</a>#}
+    {#                                    </div>#}
+    {#                                    <h4><a href="post1.html">موفقیت یک شکست خوب غذایی شما را فروتن نمی کند</a></h4>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {#                        </div>#}
+    {#                    </div>#}
+    {##}
+    {#                </div>#}
+    {#            </div>#}
+    {#        </div>#}
+    {#        <div class="space-60"></div>#}
+    {#    </div>#}
+    {##}
+    {##}
+    {#    <div class="video_posts pt30 half_bg60">#}
+    {#        <div class="container">#}
+    {#            <div class="row">#}
+    {#                <div class="col-12">#}
+    {#                    <div class="heading white">#}
+    {#                        <h2 class="widget-title">ویدئو های اخیر </h2>#}
+    {#                    </div>#}
+    {#                </div>#}
+    {#            </div>#}
+    {#            <div class="space-50"></div>#}
+    {#            <div class="viceo_posts_wrap">#}
+    {#                <div class="row">#}
+    {#                    <div class="col-lg-8">#}
+    {#                        <div class="single_post post_type3 post_type11 margintop-60- xs-mb30">#}
+    {#                            <div class="post_img">#}
+    {#                                <div class="img_wrap">#}
+    {#                                    <a href="#" class="play_btn">#}
+    {#                                        <img src="{% static 'blog/' %}assets/img/video/video1.jpg" alt="">#}
+    {#                                    </a>#}
+    {#                                </div>#}
+    {#                                <a href="#" class="youtube_middle"><i class="fab fa-youtube"></i></a>#}
+    {#                            </div>#}
+    {#                            <div class="single_post_text padding30 fourth_bg">#}
+    {#                                <div class="meta3"><a href="#">تکنولوژی </a>#}
+    {#                                    <a href="#">فروردین 1400</a>#}
+    {#                                </div>#}
+    {#                                <h4><a href="post1.html">شهردار می گوید ، گزارش شورش نیازهای لندن برای حفظ شماره پلیس را#}
+    {#                                    نشان می دهد</a></h4>#}
+    {#                            </div>#}
+    {#                        </div>#}
+    {#                    </div>#}
+    {#                    <div class="col-lg-4">#}
+    {#                        <div class="popular_carousel_area mb30 md-mt-30">#}
+    {#                            <h2 class="widget-title">پست های محبوب</h2>#}
+    {#                            <div class="popular_carousel owl-carousel nav_style1">#}
+    {##}
+    {#                                <div class="popular_items">#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm1.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#1#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">این ملک با یک اتاق 30 صفحه نمایش کامل است.</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm2.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#2#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">حسگر تلفن هوشمند ارزان می تواند به شما کمک کند </a>#}
+    {#                                            </h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm3.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#3#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">بندرگاه در میان شهر خواننده محسن چاووشی</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm4.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#4#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">راز انتقال این مورد از غربالگری اسفنکس</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small ldnane">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm5.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#5</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">راز انتقال این مورد از غربالگری اسفنکس</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                </div>#}
+    {#                                <div class="popular_items">#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm1.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#1#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">این ملک با یک اتاق 30 صفحه نمایش کامل است.</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm2.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#2#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">حسگر تلفن هوشمند ارزان می تواند به شما کمک کند </a>#}
+    {#                                            </h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm3.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#3#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">بندرگاه در میان شهر خواننده محسن چاووشی</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small mb15">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm4.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#4#}
+    {#</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">راز انتقال این مورد از غربالگری اسفنکس</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                    <div class="single_post type10 widgets_small ldnane">#}
+    {#                                        <div class="post_img">#}
+    {#                                            <div class="img_wrap">#}
+    {#                                                <a href="#">#}
+    {#                                                    <img src="{% static 'blog/' %}assets/img/popular/popularsm5.jpg" alt="">#}
+    {#                                                </a>#}
+    {#                                            </div>#}
+    {#                                            <span class="tranding tranding_border">#}
+    {#5</span>#}
+    {#                                        </div>#}
+    {#                                        <div class="single_post_text">#}
+    {#                                            <h4><a href="post1.html">راز انتقال این مورد از غربالگری اسفنکس</a></h4>#}
+    {#                                            <div class="meta4"><a href="#">تکنولوژی </a>#}
+    {#                                            </div>#}
+    {#                                        </div>#}
+    {#                                    </div>#}
+    {#                                </div>#}
+    {#                            </div>#}
+    {##}
+    {#                        </div>#}
+    {#                    </div>#}
+    {#                </div>#}
+    {#            </div>#}
+    {#        </div>#}
+    {#    </div>#}
+
+
+    <div class="entertrainments">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="heading">
+                                <h2 class="widget-title">جدیدترین</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="entertrainment_carousel mb30">
+
+                        <div class="entertrainment_item">
+                            <div class="row justify-content-start">
+                                {% for article in latest_articles %}
+                                    {% cache 8600 'blog_index_latest_articles' article.id %}
+                                        <div class="col-md-4">
+                                            <div class="single_post post_type3 mb30">
+                                                <div class="post_img">
+                                                    <div class="img_wrap">
+                                                        <a href="{% url 'blog:article-detail' article.slug %}">
+                                                            <img src="{{ article.thumbnail.url }}"
+                                                                 alt="{{ article.image_alt }}" loading="lazy">
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="single_post_text">
+
+                                                    <div class="meta3">
+                                                        {% for category in article.categories.all %}
+                                                            <span class="small badge badge-info mx-1">{{ category.title }}</span>
+                                                        {% endfor %}
+
+                                                        <span class="small">
+                                                        {{ article.created_date|to_jalali_date }}
+                                                    </span>
+                                                    </div>
+
+                                                    <h4>
+                                                        <a href="{% url 'blog:article-detail' article.slug %}">
+                                                            {{ article.title }}
+                                                        </a>
+                                                    </h4>
+                                                    <div class="space-10"></div>
+                                                    <p class="post-p">{{ article.short_description|truncatewords:10 }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endcache %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {#                    <div class="banner_area mt50 mb60 xs-mt60">#}
+                    {#                        <a href="#">#}
+                    {#                            <img src="{% static 'blog/' %}assets/img/bg/banner1.png" alt="">#}
+                    {#                        </a>#}
+                    {#                    </div>#}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}

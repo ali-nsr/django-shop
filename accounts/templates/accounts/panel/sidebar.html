@@ -1,0 +1,36 @@
+{% load static %}
+<aside class="profile-card d-xl-block d-none">
+    <div class="profile-header d-flex align-items-center">
+        <img src="{% static 'shop/image/user/user.jpg' %}" alt="کاربر">
+        <div class="ms-3">
+            <h6 class="mt-2">
+                {{ request.user.full_name }}
+            </h6>
+            <div class="d-flex align-items-center justify-content-between">
+                <p class="text-muted small mt-1">فعال</p>
+                <a href="{% url 'accounts:update-info' %}" class="ms-2"><i class="bi bi-pencil-square"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="profile-menu">
+        {% with request.resolver_match.url_name as url_name %}
+            <a href="{% url 'accounts:dashboard' %}" {% if url_name == 'dashboard' %}class="active"{% endif %}>
+                <i class="bi bi-shop-window"></i>
+                داشبورد
+            </a>
+            <a href="{% url 'accounts:orders' %}" {% if url_name == 'orders' or url_name == 'order-detail' %}class="active"{% endif %}>
+                <i class="bi bi-bag"></i>
+                سفارش‌ها
+            </a>
+            <a href="{% url 'accounts:favourites' %}" {% if url_name == 'favourites' %}class="active"{% endif %}>
+                <i class="bi bi-heart"></i>
+                لیست علاقه‌مندی
+            </a>
+            <a href="{% url 'accounts:update-info' %}" {% if url_name == 'update-info' %}class="active"{% endif %}>
+                <i class="bi bi-person"></i>
+                اطلاعات حساب کاربری
+            </a>
+            <a href="{% url 'accounts:logout' %}" class="logout"><i class="bi bi-box-arrow-right"></i> خروج</a>
+        {% endwith %}
+    </div>
+</aside>

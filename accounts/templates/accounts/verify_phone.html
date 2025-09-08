@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load django_hide %}
+
+{% block meta_robots %}
+    <meta name='robots' content='noindex, nofollow'/>{% endblock %}
+
+{% block content %}
+    <main class="main rtl text-right">
+        <div class="page-header pl-4 pr-4">
+            <h3 class="page-subtitle font-weight-bold">تایید شماره موبایل</h3>
+            <p class="page-desc text-white mb-0">
+                کد ارسال شده را وارد کنید.
+            </p>
+        </div>
+        <nav class="breadcrumb-nav">
+            <div class="container breadcrumb-nav-wrap">
+                <ul class="breadcrumb ">
+                    <li><a href="{% url 'shop:index' %}"><i class="fa-regular fa-house"></i></a></li>
+                    <li>تایید شماره موبایل</li>
+                </ul>
+
+                <h1 style="font-size: 20px;">
+                    تایید شماره همراه
+                </h1>
+            </div>
+        </nav>
+        <div class="page-content">
+            <div class="page-content">
+                <div class="container">
+                    <div class="login-popup">
+                        <div class="form-box">
+                            <div class="tab tab-nav-simple tab-nav-boxed form-tab">
+                                <div class="tab-content">
+                                    <div class="tab-pane active" id="signin">
+                                        <form action="{% url 'accounts:verify-phone' %}" method="post">
+                                            {% h_csrf_token %}
+                                            <div class="form-group mb-3">
+                                                <input type="number" class="form-control text-left" id="singin-email"
+                                                       name="verify_code" placeholder="کد تایید ارسال شده"
+                                                       required>
+                                            </div>
+                                            <div class="form-footer">
+                                                <a href="{% url 'accounts:forgot-password' %}" rel="noindex, nofollow"
+                                                   class="lost-link"> رمز عبور خود را فراموش
+                                                    کرده اید؟</a>
+                                            </div>
+                                            <button class="btn btn-dark btn-block btn-rounded btn-gradient"
+                                                    type="submit">
+                                                ثبت
+                                            </button>
+                                        </form>
+                                        <form action="{% url 'accounts:verify-resend-code' %}" method="post">
+                                            {% csrf_token %}
+                                            <div class="form-choice text-center">
+                                                <label class="ls-m">ورود به سایت</label>
+                                                <div class="alert alert-success">
+                                                    <p style="color: yellow">اگر کد تایید تا ۱ دقیقه دیگر ارسال نشد
+                                                        دوباره
+                                                        امتحان کنید.</p>
+                                                    <button type="submit" style="color: red; font-weight: bold">
+                                                        ارسال دوباره
+                                                    </button>
+                                                    >
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load humanize base_tags django_hide %}
+{% block content %}
+    <main class="main rtl text-right">
+        <nav class="breadcrumb-nav">
+            <div class="container breadcrumb-nav-wrap">
+                <ul class="breadcrumb ">
+                    <li><a href="{% url 'shop:index' %}"><i class="fa-regular fa-house"></i></a></li>
+                    <li>حساب کاربری</li>
+                    <li>کوپن ها</li>
+                </ul>
+            </div>
+        </nav>
+        <div class="page-content">
+            <div class="container account-main">
+                <h2 class="title title-center mb-10">کوپن ها</h2>
+                <div class="tab-vertical gutter-lg">
+                    {% include 'accounts/panel/sidebar.html' %}
+                    <div class="tab-content col-lg-9 col-md-8">
+                        <div class="tab-pane active" id="orders">
+                            <table class="order-table">
+                                <thead>
+                                <tr>
+                                    <th>کد تخفیف</th>
+                                    <th> تاریخ انقضا</th>
+                                    <th>مبلغ تخفیف</th>
+                                    <th>حداقل سفارش جهت اعمال</th>
+                                    <th class="pl-2">وضعیت</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for coupon in coupons %}
+                                    <tr>
+                                    {{ now }}
+                                        <td class="order-number"><a href="#">{{ coupon.code }}</a></td>
+                                        {% if now > coupon.end_date %}
+                                            <td class="order-date"><span>منقضی شده</span>
+                                                {% else %}
+                                            <td class="order-date"><span>{{ coupon.end_date|to_jalali_datetime }}</span>
+                                        {% endif %}
+                                        </td>
+                                        <td class="order-status">
+                                            <span>{{ coupon.discount_price|intcomma:False }} تومان</span></td>
+                                        <td class="order-total">
+                                            <span>{{ coupon.min_order_price|intcomma:False }} تومان</span></td>
+                                        <td class="order-action">
+                                            {% if request.user in coupon.users.all %}
+                                                <button class="btn btn-link btn-underline" style="color: red">استفاده
+                                                    شده
+                                                </button>
+                                            {% else %}
+                                                <button class="btn btn-link btn-underline" style="color: green">قابل
+                                                    استفاده
+                                                </button>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}

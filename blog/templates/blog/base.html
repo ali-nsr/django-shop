@@ -1,0 +1,151 @@
+{% load static cache jalali_tags base_tags compress %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <title>{% block blog_meta_title %}{% endblock %}</title>
+    <meta name="keywords" content="{% block blog_meta_keywords %}{% endblock %}">
+    <meta name="description" content="{% block blog_meta_description %}{% endblock %}">
+    <meta name="author" content="">
+    <link rel="canonical" href="{% block blog_canonical %}{% endblock %}"/>
+
+    {% block blog_property %}
+    {% endblock %}
+
+    <link rel="icon" href="">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/plugins/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/plugins/animate.min.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/plugins/fontawesome.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/plugins/modal-video.min.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/plugins/owl.carousel.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/plugins/slick.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/plugins/stellarnav.css' %}">
+    <link rel="stylesheet" href="{% static 'blog/assets/css/theme.css' %}">
+
+    {% block blog_custom_css %}
+    {% endblock %}
+</head>
+<body class="theme-1">
+
+
+<div class="searching">
+    <div class="container">
+        <div class="row">
+            <div class="col-8 text-center m-auto">
+                <div class="v1search_form">
+                    <form action="{% url 'blog:search-list' %}">
+                        <input type="search" name="q" placeholder="جستجو کنید ...">
+                        <button type="submit" class="cbtn1">جستجو</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="close_btn"><i class="fal fa-times"></i>
+    </div>
+</div>
+
+
+<div class="topbar white_bg" id="top">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 col-lg-8 align-self-center">
+                <div class="trancarousel_area">
+                    <p class="trand">پرطرفدار </p>
+                    <div class="trancarousel owl-carousel nav_style1">
+                        {% for article in last_month_most_visited %}
+                            {% cache 8600 'blog_last_month_most_visited' article.id %}
+                                <div class="trancarousel_item">
+                                    <p>
+                                        <a href="{% url 'blog:article-detail' article.slug %}">{{ article.title }}</a>
+                                    </p>
+                                </div>
+                            {% endcache %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 align-self-center">
+                <div class="top_date_social text-right">
+                    <div class="paper_date">
+                        <p>
+                            {% now 'd/m/Y' as n %}
+                            {{ n }}
+                        </p>
+                    </div>
+                    <div class="social1">
+                        <ul class="inline">
+                            <li><a href="#"><i class="fab fa-twitter"></i></a>
+                            </li>
+                            <li><a href="#"><i class="fab fa-facebook-f"></i></a>
+                            </li>
+                            <li><a href="#"><i class="fab fa-youtube"></i></a>
+                            </li>
+                            <li><a href="#"><i class="fab fa-instagram"></i></a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="border_black"></div>
+
+<div class="logo_area white_bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 align-self-center">
+                <div class="logo">
+                    <a href="{% url 'blog:index' %}">
+                        <img src="{% static 'shop/images/logo.png' %}" alt="image">
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-8 align-self-center">
+                <div class="banner1">
+                    <a href="#">
+                        <img src="{% static 'blog/' %}assets/img/bg/banner1.png" alt="">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% include 'blog/header.html' %}
+
+
+{% block main %}
+{% endblock %}
+
+<div class="space-70"></div>
+
+{% include 'blog/footer.html' %}
+
+
+<script src="{% static 'blog/assets/js/plugins/jquery.2.1.0.min.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/bootstrap.min.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/jquery.nav.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/jquery.waypoints.min.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/jquery-modal-video.min.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/owl.carousel.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/popper.min.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/circle-progress.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/slick.min.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/stellarnav.js' %}"></script>
+<script src="{% static 'blog/assets/js/plugins/wow.min.js' %}"></script>
+<script src="{% static 'blog/assets/js/main.js' %}"></script>
+
+
+{% block blog_custom_js %}
+{% endblock %}
+</body>
+
+</html>

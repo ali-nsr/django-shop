@@ -1,0 +1,14 @@
+<script>
+    {% for message in messages %}
+        Swal.fire({
+            position: "center",
+            icon: "{{ message.tags }}",
+            title: "{{ message }}",
+            showConfirmButton: true,
+            confirmButtonText: "باشه",
+            timer: 6000
+        });
+    {% endfor %}
+</script>
+
+

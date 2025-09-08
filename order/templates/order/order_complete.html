@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static humanize base_tags django_hide %}
+
+{% block meta_title %}
+    صورت حساب
+{% endblock %}
+
+{% block meta_robots %}
+    <meta name='robots' content='noindex, nofollow'/>
+{% endblock %}
+
+
+{% block content %}
+    <section class="content mb-5 pb-xl-0 pb-5">
+        <div class="container-fluid mt-5 pt-5">
+            <div class="row mt-3 justify-content-center">
+                <div class="col-lg-4">
+                    <div class="alert-box ab-success pyemy">
+                        <div class="title mt-3">
+                            <h5 class="h5 fw-900 main-color-two-color">
+                                سفارش شما ثبت شد.
+                            </h5>
+                        </div>
+                        <div class="desc">
+                            <div class="payment-status">
+                                <div class="pay-table">
+                                    <div class="pay-table-title">
+                                        <h5 class="font-18">مشخصات پرداختی</h5>
+                                    </div>
+                                    <div class="pay-table-item">
+                                        <h6 class="font-16">شماره سفارش</h6>
+                                        <p class="mb-0">{{ order.order_code }}</p>
+                                    </div>
+                                    <div class="pay-table-item">
+                                        <h6 class="font-16">تاریخ</h6>
+                                        <p class="mb-0">{{ order.created_date|to_jalali_datetime }}</p>
+                                    </div>
+                                    <div class="pay-table-item">
+                                        <h6 class="font-16">هزینه بسته بندی و حمل و نقل</h6>
+                                        <p class="mb-0">
+                                            {{ order.shipping_price|intcomma:False }}
+                                            تومان
+                                        </p>
+                                    </div>
+                                    <div class="pay-table-item">
+                                        <h6 class="font-16 text-danger">مقدار تخفیف</h6>
+                                        <p class="mb-0 text-danger">
+                                            {% if order.discount %}
+                                                {{ order.discount|intcomma:False }}
+                                                تومان
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                    <div class="pay-table-item">
+                                        <h6 class="font-16">مقدار پرداختی</h6>
+                                        <p class="mb-0 main-color-green-color">
+                                            {{ order.total|intcomma:False }}
+                                            تومان
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="action d-sm-block d-grid gap-2">
+                            <a href="{% url 'payment:send-request' order.id order.total %}"
+                               class="btn w-100 border-0 rounded-pill text-white main-color-two-bg">
+                                پرداخت
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+

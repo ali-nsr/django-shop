@@ -1,0 +1,346 @@
+{% load static cache humanize django_hide pwa %}
+
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block meta_title %}{% endblock %}</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="description" content="{% block meta_description %}{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}{% endblock %}"/>
+    {% block meta_robots %}{% endblock %}
+    <link rel="canonical" href="{% block canonical %}{% endblock %}"/>
+
+    {% block product_property %}
+    {% endblock %}
+
+    <!-- Favicon -->
+    {% cache 28800 "favicon" %}
+        <link rel="icon" type="image/png" href="{% static 'shop/image/favicon.ico' %}">
+    {% endcache %}
+    {% progressive_web_app_meta %}
+
+
+    <link rel="stylesheet" href="{% static 'shop/plugin/swiper/swiper-bundle.min.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/plugin/timer/timer.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/plugin/go-to-top/style.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/plugin/rasta-contact/style.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'shop/css/responsive.css' %}">
+
+    {% block custom_css %}{% endblock %}
+</head>
+<body>
+<!--============ start header ==============-->
+
+{% include 'header.html' %}
+
+<!--============ end header ==============-->
+
+<!--============ start mega menu ==============-->
+
+{% include 'mega_menu.html' %}
+
+<!--============ end mega menu ==============-->
+
+<!--============ start section story ==============-->
+
+
+{% block content %}{% endblock %}
+
+
+<!--============ start footer ==============-->
+
+{% include 'footer.html' %}
+
+<!--============ end footer ==============-->
+
+<!--============ start cart drawer ==============-->
+
+{% include 'cart.html' %}
+
+<!--============ end cart drawer ==============-->
+
+<!--============ start floatings button ==============-->
+
+<div class="float-btn fw-light fw-bolder py-0">
+    <div class="container-fluid">
+        <!-- go to top -->
+        <div class="progress-wrap">
+            <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
+            </svg>
+        </div>
+        <!-- end go to top -->
+
+        <!-- contact us floating -->
+        <div id="btncollapzion" class="btn_collapzion"></div>
+        <div class="" id="contactOverlay"></div>
+        <!-- end contact us floating -->
+    </div>
+</div>
+
+<!--============ end floatings button ==============-->
+
+<!--============ start mobile menu ==============-->
+
+<div class="mobile-footer d-xl-none d-table justify-content-center shadow-box bg-white position-fixed bottom-0 p-2 w-100"
+     style="z-index: 11;table-layout: fixed;">
+    <ul class="d-table-row">
+        <li class="d-table-cell pointer" onclick="topFunction()">
+            <div class="mf-link nav-link text-center">
+                <span class="d-block mf-link-icon"><i class="bi bi-chevron-up font-20"></i></span>
+                <span class="mt-1 font-12 fw-bold mf-link-title">بالا</span>
+            </div>
+        </li>
+        <li class="d-table-cell">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'accounts:favourites' %}" class="mf-link nav-link text-center">
+                    <div class="mf-link-icon position-relative d-table mx-auto">
+                        <i class="bi bi-heart font-20"></i>
+                        <span class="position-absolute main-color-one-bg rounded-pill font-10 text-white badge"
+                              style="right:-40%;bottom:-5px;">
+                            {{ request.user.favourite_products.all.count }}
+                        </span>
+                    </div>
+                    <span class="mt-1 font-12 fw-bold mf-link-title">علاقه مندی ها</span>
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" rel="nofollow, nofollow" class="mf-link nav-link text-center">
+                    <div class="mf-link-icon position-relative d-table mx-auto">
+                        <i class="bi bi-heart font-20"></i>
+                        <span class="position-absolute main-color-one-bg rounded-pill font-10 text-white badge"
+                              style="right:-40%;bottom:-5px;">0</span>
+                    </div>
+                    <span class="mt-1 font-12 fw-bold mf-link-title">علاقه مندی ها</span>
+                </a>
+            {% endif %}
+        </li>
+        <li class="d-table-cell">
+            <a href="{% url 'shop:index' %}" class="mf-link nav-link text-center">
+                <span class="d-block mf-link-icon"><i class="bi bi-house font-20"></i></span>
+                <span class="mt-1 font-12 fw-bold mf-link-title">صفحه اصلی</span>
+            </a>
+        </li>
+        <li class="d-table-cell">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'accounts:orders' %}" class="mf-link nav-link text-center">
+                    <span class="d-block mf-link-icon"><i class="bi bi-cart-check font-20"></i></span>
+                    <span class="mt-1 font-12 fw-bold mf-link-title">سفارش ها</span>
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="mf-link nav-link text-center">
+                    <span class="d-block mf-link-icon"><i class="bi bi-cart-check font-20"></i></span>
+                    <span class="mt-1 font-12 fw-bold mf-link-title">سفارش ها</span>
+                </a>
+            {% endif %}
+        <li class="d-table-cell">
+            <a class="mf-link nav-link text-center" data-bs-toggle="offcanvas" href="#offcanvasCart" role="button"
+               aria-controls="offcanvasCart">
+                <div class="position-relative mf-link-icon d-table mx-auto">
+                    <span class="d-block mf-link-icon"><i class="bi bi-bag font-20"></i></span>
+                    <span class="position-absolute main-color-one-bg rounded-pill font-10 text-white badge"
+                          style="right:-60%;bottom:-5px;">{{ cart.get_item_count }}</span>
+                </div>
+                <span class="mt-1 font-12 fw-bold mf-link-title">سبد خرید</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<!--============ end mobile menu ==============-->
+
+
+{% block product_detail_css %}{% endblock %}
+{% block product_detail_js %}{% endblock %}
+
+
+<script src="{% static 'shop/js/modernizr-3.11.2.min.js' %}"></script>
+<script src="{% static 'shop/js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'shop/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'shop/plugin/swiper/swiper-bundle.min.js' %}"></script>
+<script src="{% static 'shop/plugin/timer/timer.js' %}"></script>
+<script src="{% static 'shop/plugin/go-to-top/script.js' %}"></script>
+<script src="{% static 'shop/plugin/rasta-contact/script.js' %}"></script>
+<script src="{% static 'shop/js/swiperInit.js' %}"></script>
+<script src="{% static 'shop/js/megaMenu.js' %}"></script>
+<script src="{% static 'shop/js/app.js' %}"></script>
+<script src="{% static 'shop/sweetalert/sweetalert2@11.js' %}"></script>
+
+{% block custom_js %}{% endblock %}
+
+{% include 'messages.html' %}
+
+<!-- initial config contact button  -->
+<script>
+    $('#btncollapzion').Collapzion({
+        _child_attribute: [{
+            'label': 'پشتیبانی تلفنی',
+            'url': 'tel:0930555555555',
+            'icon': 'bi bi-telephone'
+        },
+            {
+                'label': 'پشتیبانی تلگرام',
+                'url': 'https://tlgrm.me',
+                'icon': 'bi bi-telegram'
+            },
+            {
+                'label': 'پشتیبانی واتس آپ',
+                'url': 'https://wa.me/444444444',
+                'icon': 'bi-whatsapp'
+            },
+        ],
+    });
+    stories()
+</script>
+
+
+<style>
+    .results {
+        width: 100%;
+        box-shadow: 0 8px 8px 0 rgba(0, 0, 0, 0.25);
+        border-radius: 7px;
+        padding: 15px 15px;
+        margin: 0 auto;
+    }
+
+    .not-visible {
+        display: none;
+    }
+</style>
+
+<script>
+    const url = window.location.href
+    const searchForm = document.getElementById('search-form')
+    const searchInput = document.getElementById('search-input')
+    const resultsBox = document.getElementById('results-box')
+    console.log(url)
+    const sendSearchData = (product) => {
+        $.ajax({
+            type: 'GET',
+            url: '/products/search/', // Production
+            data: {
+                'product': product,
+            },
+            success: (res) => {
+                console.log(res.data)
+                const data = res.data
+                if (Array.isArray(data)) {
+                    resultsBox.innerHTML = ""
+                    data.forEach(product => {
+                        resultsBox.innerHTML += `
+                            <a href="https://domain.com/product/${product.slug}/">
+                                <div class="row mt-2 mb-2">
+                                    <div class="col-10"><p class="text-dark">${product.title}</p></div>
+                                    <div class="col-2"><img src="${product.image}" style="width: 50px; height: 50px;"></div>
+                                </div>
+                            </a>
+                        `
+                    })
+                } else {
+                    if (searchInput.value.length > 0) {
+                        resultsBox.innerHTML = `<b>${data}</b>`
+                    } else {
+                        resultsBox.classList.add('not-visible')
+                    }
+                }
+            },
+            error: (err) => {
+                console.log(err)
+            }
+        })
+    }
+
+    searchInput.addEventListener('keyup', e => {
+        if (resultsBox.classList.contains('not-visible')) {
+            resultsBox.classList.remove('not-visible')
+        }
+        sendSearchData(e.target.value)
+    })
+</script>
+
+
+<script>
+    // ثبت Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register("/serviceworker.js")
+            .then(() => console.log("Service Worker registered"))
+            .catch(err => console.error("SW registration failed:", err));
+    }
+
+    let deferredPrompt;
+
+    // تابع نمایش نوتیفیکیشن نصب
+    function showInstallNotification() {
+        const lastDismiss = localStorage.getItem("pwaInstallDismissed");
+        const now = Date.now();
+
+        // اگر کمتر از 3 ساعت از رد شدن گذشته باشد، نوتیف نمایش داده نشود
+        if (lastDismiss && now - parseInt(lastDismiss) < 3 * 60 * 60 * 1000) {
+            return;
+        }
+
+        // ایجاد div اصلی
+        const notification = document.createElement("div");
+        notification.id = "installNotification";
+        notification.style.position = "fixed";
+        notification.style.bottom = "20px";
+        notification.style.left = "50%";
+        notification.style.transform = "translateX(-50%)";
+        notification.style.background = "linear-gradient(90deg, #4caf50, #81c784)";
+        notification.style.color = "white";
+        notification.style.padding = "15px 25px";
+        notification.style.borderRadius = "12px";
+        notification.style.boxShadow = "0 4px 10px rgba(0,0,0,0.3)";
+        notification.style.fontFamily = "sans-serif";
+        notification.style.display = "flex";
+        notification.style.alignItems = "center";
+        notification.style.gap = "15px";
+        notification.style.zIndex = 9999;
+
+        notification.innerHTML = `
+        <span>نصب اپ</span>
+        <button id="installBtn" style="background:#fff;color:#4caf50;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:bold;">نصب</button>
+        <button id="dismissBtn" style="background:#f44336;color:white;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:bold;">رد</button>
+    `;
+
+        document.body.appendChild(notification);
+
+        document.getElementById("installBtn").addEventListener("click", async () => {
+            notification.remove();
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const {outcome} = await deferredPrompt.userChoice;
+                console.log("نتیجه نصب:", outcome);
+                deferredPrompt = null;
+            } else {
+                alert("در این مرورگر نصب ممکن نیست، اما می‌توانید Add to Home Screen کنید.");
+            }
+        });
+
+        document.getElementById("dismissBtn").addEventListener("click", () => {
+            notification.remove();
+            localStorage.setItem("pwaInstallDismissed", Date.now()); // ذخیره زمان رد شدن
+        });
+    }
+
+    // ذخیره رویداد beforeinstallprompt
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        showInstallNotification();
+    });
+
+    // برای مرورگرهایی که beforeinstallprompt ندارند، بعد از 3 ثانیه اطلاع بده
+    setTimeout(() => {
+        if (!deferredPrompt) {
+            showInstallNotification();
+        }
+    }, 3000);
+
+</script>
+</body>
+</html>

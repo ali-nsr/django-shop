@@ -1,0 +1,54 @@
+services:
+  django:
+    container_name: django
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:16.9
+    container_name: db
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+
+  celery:
+    container_name: celery
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A config worker --beat -l INFO -Q celery,celery:1,celery:2,celery:3
+    volumes:
+      - .:/app
+    depends_on:
+      - django
+      - redis
+      - db
+
+  redis:
+    image: redis
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+
+
+volumes:
+  postgres_data:

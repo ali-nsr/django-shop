@@ -1,0 +1,74 @@
+{% load static humanize %}
+
+<section class="offcanvas offcanvas-end py-2" tabindex="-1" id="offcanvasCart" aria-labelledby="offcanvasCartLabel">
+    <div class="offcanvas-header shadow-md">
+        <h5 class="offcanvas-title fw-bold" id="offcanvasCartLabel">سبد خرید <small
+                class="text-muted fw-bold font-14 ms-1">(
+            {{ cart.get_item_count }}
+            مورد)</small></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <ul class="navbar-nav cart-canvas-parent">
+            {% for obj in cart %}
+                <li class="nav-item">
+                    <div class="cart-canvas">
+                        <div class="row align-items-center">
+                            <div class="col-4 ps-0">
+                                <img src="{{ obj.variant.product.thumbnail.url }}" alt="">
+                            </div>
+                            <div class="col-8">
+                                <h3 class="text-overflow-3 font-16">
+                                    {{ obj.variant.product.title }}
+                                </h3>
+                                <div class="product-box-suggest-price my-2  d-flex align-items-center justify-content-between">
+                                    {% if obj.variant.discount %}
+                                        <del class="font-16">{{ obj.variant.discount|intcomma:False }}</del>
+                                    {% endif %}
+                                    <ins class="font-25">{{ obj.variant.total_price|intcomma:False }} <span>تومان</span>
+                                    </ins>
+                                </div>
+                                <div class="cart-canvas-foot d-flex align-items-center justify-content-between">
+                                    <div class="cart-canvas-count">
+                                        <span>تعداد:</span>
+                                        <span class="fw-bold">{{ obj.quantity }}</span>
+                                    </div>
+                                    <div class="cart-canvas-delete">
+                                        <a href="{% url 'cart:remove-from-cart' obj.variant.id %}" class="btn"><i
+                                                class="bi bi-x"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            {% empty %}
+                <div class="text-center">
+                    <img src="{% static 'shop/image/cart/empty-cart.svg' %}" alt="سبد خرید" loading="lazy">
+                    <h6>سبد خرید شما خالی است!</h6>
+                </div>
+            {% endfor %}
+        </ul>
+
+        <div class="cart-canvas-foots bg-white shadow-md">
+            <div class="row align-items-center">
+                <div class="col-6">
+                    <div class="cart-canvas-foot-sum">
+                        <p class="text-muted mb-2">جمع کل قبل تخفیف</p>
+                        <h5>{{ cart.get_total_price|intcomma:False }} تومان</h5>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="cart-canvas-foot-link text-end">
+                        <a href="{% url 'cart:cart-detail' %}" class="btn border-0 main-color-green mb-2"><i
+                                class="bi bi-cart-check me-1"></i> سبد خرید</a>
+
+                        <a href="{% url 'order:checkout' %}" class="btn border-0 main-color-green "><i
+                                class="bi bi-check me-1"></i> صورت حساب</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>

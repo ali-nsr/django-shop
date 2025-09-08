@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+{% load static humanize cache django_hide %}
+
+{% block meta_title %}
+    {{ product.meta_title }}
+{% endblock %}
+
+{% block canonical %}https://{{ request.get_host }}{{ request.get_full_path }}{% endblock %}
+
+{% block product_property %}
+    {% cache 28800 "product_property" product.id %}
+        <!-- تگ‌های اصلی Open Graph -->
+        <meta property="og:title" content="{{ product.title }}"/>
+        <meta property="og:description" content="{{ product.short_description }}"/>
+        <meta property="og:image" content="https://{{ request.get_host }}{{ product.image.url }}"/>
+        <meta property="og:url" content="https://{{ request.get_host }}{% url 'shop:product-detail' product.slug %}"/>
+        <meta property="og:type" content="product"/>
+        <meta property="og:site_name" content="فروشگاه"/>
+
+        <!-- اطلاعات اختصاصی محصول -->
+        <meta property="product:brand" content="{{ product.brand.title }}"/>
+        <meta property="product:price:amount" content="{{ product.product_variant.cheapest_variant.total_price }}"/>
+        <meta property="product:price:currency" content="IRT"/>
+
+        {% if product.product_variant.cheapest_variant.is_available %}
+            <meta property="product:availability" content="in stock"/>
+        {% else %}
+            <meta property="product:availability" content="out of stock"/>
+        {% endif %}
+    {% endcache %}
+
+
+
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org/",
+          "@type": "Product",
+          "name": "{{ product.title }}",
+          "image": [
+            "https://domain.com{{ product.image.url }}",
+        {% for img in product.gallery_set.all %}"https://domain.com{{ img.image.url }}"
+            {% if forloop.last %}{% else %},{% endif %}{% endfor %}
+        ],
+       "description": "{{ product.short_description }}",
+          "brand": {
+            "@type": "Brand",
+            "name": "{{ product.brand.title }}"
+          },
+          "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": 5,
+          "reviewCount": {% if comments.count == 0 %}1{% else %}{{ comments.count }}{% endif %}
+        },
+        "offers": {
+            "@type": "AggregateOffer",
+            "price": {{ variants.total_price }}0,
+              "lowPrice": {{ variants.unit_price }}0,
+              "highPrice": {{ variants.unit_price }}0,
+              "priceCurrency": "IRR"
+          }
+        }
+    </script>
+{% endblock %}
+
+{% block product_detail_css %}
+    <!-- These scripts are specific to this page   -->
+    <link rel="stylesheet" href="{% static 'shop/plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.css' %}">
+    <link href="{% static 'shop/plugin/tagify/tagify.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block product_detail_js %}
+    <!-- These scripts are specific to this page   -->
+    <script src="{% static 'shop/plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.js' %}"></script>
+    <script src="{% static 'shop/plugin/tagify/jQuery.tagify.min.js' %}"></script>
+    <script src="{% static 'shop/plugin/chartjs/chart.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <section class="content">
+        <div class="bread-crumb py-0 mb-3">
+            <div class="container-fluid">
+                <div class="content-box">
+                    <div class="container-fluid">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item">
+                                    <a href="{% url 'shop:index' %}" class="font-14 text-muted">فروشگاه</a>
+                                </li>
+                                {% for category in product.get_product_categories %}
+                                    <li class="breadcrumb-item">
+                                        <a href="{% url 'shop:category-list' category.slug %}"
+                                           class="font-14 text-muted">{{ category.title }}</a>
+                                    </li>
+                                {% endfor %}
+                                <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">
+                                    {{ product.title }}
+                                </li>
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <div class="content-box">
+                <div class="row gy-4">
+                    <div class="col-lg-4">
+                        <div class="pro_gallery">
+                            <div class="position-relative">
+                                <div class="swiper product-gallery swiper-initialized swiper-horizontal swiper-rtl swiper-backface-hidden">
+                                    <div class="swiper-wrapper" title="برای بزرگنمایی تصویر دابل کلیک کنید"
+                                         id="swiper-wrapper-bc1447e56dc610fbf" aria-live="polite">
+                                        <div class="swiper-slide swiper-slide-active" role="group" aria-label="1 / 6"
+                                             style="width: 386px; margin-left: 10px;">
+                                            <div class="swiper-zoom-container">
+                                                <img class="img-fluid" src="{% get_media_prefix %}{{ product.image }}"
+                                                     alt="{{ product.image_alt }}">
+                                            </div>
+                                        </div>
+                                        {% for image in product.gallery_set.all %}
+                                            <div class="swiper-slide swiper-slide-next" role="group" aria-label="2 / 6"
+                                                 style="width: 386px; margin-left: 10px;">
+                                                <div class="swiper-zoom-container">
+                                                    <img class="img-fluid" src="{% get_media_prefix %}{{ image.image }}"
+                                                         alt="{{ product.image_alt }}" loading="lazy">
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="swiper-button-next d-none d-lg-flex" tabindex="0" role="button"
+                                         aria-label="Next slide" aria-controls="swiper-wrapper-bc1447e56dc610fbf"
+                                         aria-disabled="false"></div>
+                                    <div class="swiper-button-prev d-none d-lg-flex swiper-button-disabled"
+                                         tabindex="-1" role="button" aria-label="Previous slide"
+                                         aria-controls="swiper-wrapper-bc1447e56dc610fbf" aria-disabled="true"></div>
+                                    <span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span>
+                                </div>
+                                <div class="position-absolute z-3 top-0 start-0">
+                                    <span class="badge bg-warning text-bg-warning ms-3 fw-normal font-14 mt-3 py-2 px-3 rounded-pill">ارسال سریع</span>
+                                </div>
+                                <div class="icon-product-box">
+                                    <div class="icon-product-box-item hint--right"
+                                         data-hint="افزودن به محصولات مورد علاقه">
+                                        <form action="{% url 'shop:favourite-product' product.slug %}" method="post">
+                                            {% h_csrf_token %}
+                                            {% if product in request.user.favourite_products.all %}
+                                                <button type="submit" class="btn">
+                                                    <i class="bi bi-heart text-danger"></i>
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" class="btn">
+                                                    <i class="bi bi-heart"></i>
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="swiper product-gallery-thumb swiper-initialized swiper-horizontal swiper-free-mode swiper-rtl swiper-watch-progress swiper-backface-hidden swiper-thumbs">
+                                <div class="swiper-wrapper" id="swiper-wrapper-6a210678a7b2c475d" aria-live="polite"
+                                     style="transform: translate3d(0px, 0px, 0px);">
+                                    <div class="swiper-slide swiper-slide-visible swiper-slide-fully-visible swiper-slide-active swiper-slide-thumb-active"
+                                         role="group" aria-label="1 / 6" style="width: 116.667px; margin-left: 10px;">
+                                        <img class="img-fluid" src="{% get_media_prefix %}{{ product.thumbnail }}"
+                                             alt="{{ product.image_alt }}" loading="lazy">
+                                    </div>
+                                    {% for image in product.gallery_set.all %}
+                                        <div class="swiper-slide swiper-slide-next swiper-slide-visible swiper-slide-fully-visible"
+                                             role="group" aria-label="2 / 6"
+                                             style="width: 116.667px; margin-left: 10px;">
+                                            <img class="img-fluid" src="{% get_media_prefix %}{{ image.image }}"
+                                                 alt="{{ product.image_alt }}" loading="lazy">
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="product-meta">
+                            <nav aria-label="breadcrumb" class="mb-3">
+                                <ol class="breadcrumb mb-0">
+                                    {% for category in product.get_product_categories %}
+                                        <li class="breadcrumb-item active" aria-current="page">
+                                            <a class="main-color-one-color font-16"
+                                               href="{% url 'shop:category-list' category.slug %}">
+                                                {{ category.title }}
+                                            </a>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            </nav>
+                            <div class="title mt-md-0 mt-3">
+                                <h1 class="font-16 mb-2">
+                                    {{ product.title }}
+                                </h1>
+                                <p class="font-12 text-muted font-en">
+                                    {{ product.en_title }}
+                                    <a href="{% url 'shop:brand-list' product.brand.slug %}">
+                                        <img src="{{ product.brand.image.url }}" alt="{{ product.brand.title }}"
+                                             width="80"
+                                             loading="lazy">
+                                    </a>
+                                </p>
+                                <div class="d-flex align-items-center pb-2">
+                                    <div class="star">
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <a href="" class="main-color-one-color font-14">
+                                            <span>{{ product.get_comments_count }}</span>
+                                            <span>دیدگاه</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="product-feature py-2">
+                                <div class="product-meta-feature-items">
+                                    <h5 class="title font-16 mb-2 icon-circle">ویژگی های کالا</h5>
+                                    <ul class="navbar-nav">
+                                        {% for s in product.product_specifications.all %}
+                                            <li class="nav item">
+                                                <span>{{ s.title }}:</span>
+                                                <strong>{{ s.characteristic }}</strong>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                <div class="product-alert mt-3">
+                                    <i class="bi bi-info-circle-fill me-1"></i>
+                                    <span class="text-justify">امکان برگشت کالا با دلیل "انصراف از خرید" تنها در صورتی مورد قبول است که پلمب کالا باز نشده باشد.</span>
+                                </div>
+                                <div class="product-alert mt-2">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    <span class="text-justify">
+                                    تمامی محصولات اورجینال هستند و قیمت ها بروز می‌باشند.
+                                </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="alert bs-bg-gray-100 border-ui">
+                            {% if product.product_type == 'variable' %}
+                                {% if variants.variable_type_1 %}
+                                    <form method="post">
+                                        {% h_csrf_token %}
+                                        <div class="d-flex border-ui bg-white alert align-items-center justify-content-between">
+                                            <div class="product-meta-color w-100">
+                                                <label for="selectSize" class="font-16 fw-bold icon-circle">
+                                                    {{ variants.variable_type_1.title }}:
+                                                </label>
+                                                <div class="product-meta-color-items mt-3">
+                                                    <select id="selectSize" class="form-select" name="select"
+                                                            onchange="this.form.submit();">
+                                                        {% for data in variables_one %}
+                                                            <option {% if variants.variable_variant_1.id == data.variable_variant_1_id %}selected{% endif %}
+                                                                    value="{{ data.id }}">
+                                                                {{ data.variable_variant_1.title }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                {% endif %}
+                                {% if variants.variable_type_2 %}
+                                    <form method="post">
+                                        {% h_csrf_token %}
+                                        <div class="d-flex border-ui bg-white alert align-items-center justify-content-between">
+                                            <div class="product-meta-color w-100">
+                                                <label for="selectSize" class="font-16 fw-bold icon-circle">
+                                                    {{ variants.variable_type_2.title }}:
+                                                </label>
+                                                <div class="product-meta-color-items mt-3">
+                                                    <select id="selectSize" class="form-select" name="select"
+                                                            onchange="this.form.submit();">
+                                                        {% for data in variables_two %}
+                                                            <option {% if variants.variable_variant_2_id == data.variable_variant_2_id %}selected{% endif %}
+                                                                    value="{{ data.id }}">
+                                                                {{ data.variable_variant_2.title }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                {% endif %}
+                                {% if variants.guarantee_variant %}
+                                    <form method="post">
+                                        {% h_csrf_token %}
+                                        <div class="d-flex border-ui bg-white alert align-items-center justify-content-between">
+                                            <div class="product-meta-color w-100">
+                                                <label for="selectSize" class="font-16 fw-bold icon-circle">
+                                                    گارانتی:
+                                                </label>
+                                                <div class="product-meta-color-items mt-3">
+                                                    <select id="selectSize" class="form-select" name="select"
+                                                            onchange="this.form.submit();">
+                                                        {% for data in guarantees %}
+                                                            <option {% if variants.guarantee_variant.id == data.guarantee_variant_id %}selected{% endif %}
+                                                                    value="{{ data.id }}">
+                                                                {{ data.guarantee_variant.title }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+
+                            <div class="text-center my-3 d-flex align-items-center justify-content-center">
+                                <strong class="fs-3 fw-900">{{ variants.total_price|intcomma:False }} <span
+                                        class="text-muted font-14">تومان</span></strong>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <form action="{% url 'cart:add-to-cart' %}" method="post"
+                                      class="w-100 d-flex flex-column justify-content-center align-items-center">
+                                    {% h_csrf_token %}
+                                    <input type="hidden" name="variantId"
+                                           value="{{ variants.id }}">
+                                    <div class="counter">
+                                        <label>
+                                            <div class="input-group bootstrap-touchspin bootstrap-touchspin-injected">
+                                                <input type="number" name="quantity" max="{{ variants.amount }}"
+                                                       class="counter form-counter"
+                                                       value="1">
+                                            </div>
+                                        </label>
+                                    </div>
+                                    <button class="btn justify-content-center main-color-two-bg w-100 text-center btn-add-to-cart text-white mt-3">
+                                        <i class="bi bi-basket me-3 lh-sm fs-4"></i> افزودن به سبد خرید
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="text-center my-3 d-flex align-items-center justify-content-center">
+                                <a href="" class="font-16">درخواست خرید عمده<i class="bi bi-arrow-left font-14"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="product-desc">
+        <div class="container-fluid">
+            <div class="product-desc-tab">
+                <ul class="nav justify-content-start" id="productTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="waves-effect waves-light active" data-bs-target="#productDescLess-pane"
+                                data-bs-toggle="tab" id="productDescLess" type="button" aria-selected="true" role="tab">
+                            توضیحات کالا
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="waves-effect waves-light" data-bs-target="#productTable-pane"
+                                data-bs-toggle="tab" id="productTable" type="button" aria-selected="false" role="tab"
+                                tabindex="-1">
+                            توضیحات تکمیلی
+                        </button>
+                    </li>
+                    {#                <li class="nav-item" role="presentation">#}
+                    {#                    <button class="d-flex waves-effect waves-light" data-bs-target="#productComment-pane" data-bs-toggle="tab" id="productComment" type="button" aria-selected="false" role="tab" tabindex="-1">#}
+                    {#                        نظرات <span class="badge main-color-one-bg ms-2 lh-sm">17</span>#}
+                    {#                    </button>#}
+                    {#                </li>#}
+                    {#                <li class="nav-item" role="presentation">#}
+                    {#                    <button class="d-flex waves-effect waves-light" data-bs-target="#productAnswer-pane" data-bs-toggle="tab" id="productAnswer" type="button" aria-selected="true" role="tab">#}
+                    {#                        پرسش و پاسخ <span class="badge main-color-one-bg ms-2 lh-sm">8</span>#}
+                    {#                    </button>#}
+                    {#                </li>#}
+                </ul>
+            </div>
+            <div class="row mt-4 pt-2">
+                <div class="col-xl-9">
+                    <div class="content-box">
+                        <div class="product-descs" id="prodesc">
+                            <div class="product-desc">
+                                <div class="product-desc-tab-content">
+                                    <div class="tab-content" id="productTabContent">
+                                        <div class="tab-pane active show fade product-desc-less-contents"
+                                             id="productDescLess-pane"
+                                             role="tabpanel" aria-labelledby="productDescLess">
+                                            <div class="product-desc-content text-justify">
+                                                {{ product.description|safe }}
+                                            </div>
+                                        </div>
+                                        <div class="tab-pane fade" id="productTable-pane" role="tabpanel"
+                                             aria-labelledby="productTable">
+                                            <div class="tab-pane fade active show" role="tabpanel">
+                                                <h6 class="font-26 mb-2 title-font title-line-bottom">مشخصات</h6>
+                                                <div class="box_list mt-4">
+                                                    <p class="title">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                             fill="currentColor" class="bi bi-caret-left-fill"
+                                                             viewBox="0 0 16 16">
+                                                            <path d="m3.86 8.753 5.482 4.796c.646.566 1.658.106 1.658-.753V3.204a1 1 0 0 0-1.659-.753l-5.48 4.796a1 1 0 0 0 0 1.506z">
+                                                            </path>
+                                                        </svg>
+                                                        مشخصات کلی
+                                                    </p>
+                                                    <div>
+                                                        <ul class="param_list list-inline">
+                                                            {% for s in product.product_specifications.all %}
+                                                                {% if s.title %}
+                                                                    <li class="list-inline-item col-md-3 pe-md-1 pe-md-3 p-0 m-0">
+                                                                        <div class="box_params_list">
+                                                                            <p class="block border_right_custom1">
+                                                                                {{ s.title }}
+                                                                            </p>
+                                                                        </div>
+                                                                    </li>
+                                                                {% endif %}
+                                                                <li class="list-inline-item col-md-8 p-0 m-0">
+                                                                    <div class="box_params_list">
+                                                                        <p class="block border_right_custom2">
+                                                                            {{ s.characteristic }}
+                                                                        </p>
+                                                                    </div>
+                                                                </li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 d-xl-block d-none">
+                    <div class="position-sticky top-0">
+                        <div class="alert border-ui bg-white shadow-box">
+                            <div class="text-center my-3 d-flex align-items-center justify-content-center">
+                                <strong class="fs-3 fw-900">{{ variants.total_price|intcomma:False }}<span
+                                        class="text-muted font-14">تومان</span></strong>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <form action="{% url 'cart:add-to-cart' %}" method="post"
+                                      class="w-100 d-flex flex-column justify-content-center align-items-center">
+                                    {% h_csrf_token %}
+                                    <input type="hidden" name="variantId"
+                                           value="{{ variants.id }}">
+                                    <div class="counter">
+                                        <label>
+                                            <div class="input-group bootstrap-touchspin bootstrap-touchspin-injected">
+                                                <input type="number" name="quantity" max="{{ variants.amount }}"
+                                                       class="counter form-counter"
+                                                       value="1">
+                                            </div>
+                                        </label>
+                                    </div>
+                                    <button class="btn justify-content-center main-color-two-bg w-100 text-center btn-add-to-cart text-white mt-3">
+                                        <i class="bi bi-basket me-3 lh-sm fs-4"></i> افزودن به سبد خرید
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="product-slider">
+        <div class="container-fluid">
+            <div class="section-title">
+                <div class="section-title-title">
+                    <h2 class="fw-900 h4">محصولات<span class="with-highlight ms-1">پیشنهادی</span></h2>
+                    <div class="Dottedsquare"></div>
+                </div>
+            </div>
+            <div class="swiper mt-4 pro-slider swiper-initialized swiper-horizontal swiper-rtl swiper-backface-hidden">
+                <div class="swiper-wrapper" id="swiper-wrapper-79fd1095db1003645b" aria-live="polite">
+                    {% for product in related_products %}
+                        <div class="swiper-slide {% if forloop.first %}swiper-slide-active{% else %}swiper-slide-next{% endif %}"
+                             role="group" aria-label="{{ forloop.counter }} / 6"
+                             style="width: 309.25px; margin-left: 10px;">
+                            <div class="product-box border-ui">
+                                <a href="">
+                                    <div class="product-image">
+                                        <img src="{% get_media_prefix %}{{ product.thumbnail }}" loading="lazy"
+                                             alt="{{ product.image_alt }}"
+                                             class="img-fluid">
+                                    </div>
+                                    <div class="d-flex h-80-px align-items-center justify-content-between ">
+                                        <h6 class="font-14 text-overflow-2 my-3 lh-lg">
+                                            {{ product.title }}
+                                        </h6>
+                                    </div>
+                                    <div class="product-action bs-bg-gray-200 border-ui  rounded-3">
+                                        <div class="discount mt-1">
+                                            <span class="btn main-color-one-bg"><i class="bi bi-cart"></i></span>
+                                        </div>
+                                        <div class="price d-flex justify-content-end flex-column align-content-end">
+                                            <p class="new-price me-0 text-end">
+                                                {{ product.cheapest_price|intcomma:False }}
+                                                <span class="fw-normal">تومان</span></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="swiper-button-next" tabindex="0" role="button" aria-label="Next slide"
+                     aria-controls="swiper-wrapper-79fd1095db1003645b" aria-disabled="false"></div>
+                <div class="swiper-button-prev swiper-button-disabled" tabindex="-1" role="button"
+                     aria-label="Previous slide" aria-controls="swiper-wrapper-79fd1095db1003645b"
+                     aria-disabled="true"></div>
+                <span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span></div>
+        </div>
+    </section>
+
+
+{% endblock %}

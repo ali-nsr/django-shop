@@ -1,0 +1,130 @@
+{% extends 'blog/base.html' %}
+
+{% load static cache base_tags %}
+
+
+{% block blog_meta_title %}
+    {{ category.meta_title }}
+{% endblock %}
+
+{% block blog_meta_description %}
+    {{ category.meta_description }}
+{% endblock %}
+
+{% block blog_meta_keywords %}
+    {{ category.meta_keywords }}
+{% endblock %}
+
+{% block blog_canonical %}https://{{ request.get_host }}{{ request.get_full_path }}{% endblock %}
+
+{% block main %}
+    <div class="archives padding-top-30">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-lg-8">
+                    <div class="row">
+                        <div class="row">
+                            <div class="col-12 align-self-center">
+                                <div class="categories_title">
+                                    <h1 class="font-weight-light h4 my-2">
+                                        دسته بندی:
+                                        <span>
+                                            {% cache 8600 'blog_category_list_category' category.id %}
+                                                {{ category }}
+                                            {% endcache %}
+                                        </span>
+                                    </h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="entertrainment_carousel mb30">
+
+                        <div class="entertrainment_item">
+                            <div class="row justify-content-start">
+                                {% for article in page_obj %}
+                                    {% cache 8600 'blog_category_list' article.id %}
+                                        <div class="col-lg-6">
+                                            <div class="single_post post_type3 mb30">
+                                                <div class="post_img">
+                                                    <div class="img_wrap">
+                                                        <a href="{% url 'blog:article-detail' article.slug %}">
+                                                            <img src="{{ article.thumbnail.url }}"
+                                                                 alt="{{ article.image_alt }}">
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="single_post_text">
+                                                    <div class="meta3">
+                                                        {% for category in article.categories.all %}
+                                                            <span class="small badge badge-info">{{ category.title }}</span>
+                                                        {% endfor %}
+
+                                                        <span class="small">
+                                                        {{ article.created_date|to_jalali_date }}
+                                                    </span>
+                                                    </div>
+                                                    <h4>
+                                                        <a href="{% url 'blog:article-detail' article.slug %}">
+                                                            {{ article.title }}
+                                                        </a>
+                                                    </h4>
+                                                    <div class="space-10"></div>
+                                                    <p class="post-p">{{ article.short_description|truncatewords:10 }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endcache %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+
+                    {% include 'blog/pagination.html' %}
+
+
+                </div>
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="widget tab_widgets mb30">
+                        <h4 class="widget-title">آخرین مقالات</h4>
+                        {% for article in latest_articles %}
+                            {% cache 8600 'blog_sidebar_lateset_articles' article.id %}
+                                <div class="single_post widgets_small">
+                                    <div class="post_img">
+                                        <div class="img_wrap">
+                                            <img src="{{ article.thumbnail.url }}" alt="{{ article.image_alt }}">
+                                        </div>
+                                        <span class="tranding">
+                                    <i class="fas fa-bolt"></i>
+                                    </span>
+                                    </div>
+                                    <div class="single_post_text">
+                                        <div class="meta2">
+                                            <span class="small">{{ article.created_date|to_jalali_date }}</span>
+                                        </div>
+                                        <h4>
+                                            <a href="{% url 'blog:article-detail' article.slug %}">{{ article.title }}</a>
+                                        </h4>
+                                    </div>
+                                </div>
+                            {% endcache %}
+                            {% if forloop.first %}
+                                <div class="space-15"></div>
+                                <div class="border_black"></div>
+                                <div class="space-15"></div>
+                            {% elif forloop.last %}
+                            {% else %}
+                                <div class="space-15"></div>
+                                <div class="border_black"></div>
+                                <div class="space-15"></div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

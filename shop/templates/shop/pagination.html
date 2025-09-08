@@ -1,0 +1,42 @@
+{% if is_paginated %}
+    <div class="my-paginate mt-5">
+        <nav aria-label="Page navigation example">
+            <ul class="pagination flex-wrap justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item disabled">
+                        <a class="page-link rounded-3"
+                           href="?page={{ page_obj.previous_page_number }}{% if data %}&{{ data }}{% endif %}">
+                            قبلی
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for page in paginator.page_range %}
+                    {% if page == page_obj.number %}
+                        <li class="page-item active">
+                            <a class="page-link rounded-3" href="?page={{ page }}{% if data %}&{{ data }}{% endif %}">
+                                {{ page }}
+                            </a>
+
+                            {% elif page > page_obj.number|add:'-3' and page < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                        <a class="page-link rounded-3" href="?page={{ page }}{% if data %}&{{ data }}{% endif %}">
+                            {{ page }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link rounded-3"
+                           href="?page={{ page_obj.next_page_number }}{% if data %}&{{ data }}{% endif %}">بعدی</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+{% endif %}
+
+
+

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% load static base_tags humanize %}
+
+{% block content %}
+    <section class="content my-xl-3 my-5 py-xl-4 py-5">
+        <div class="container-fluid">
+            <div class="row gy-3">
+                <!-- side nav -->
+                <div class="col-xl-3">
+                    <!--   start panel menu mobile  -->
+                    {% include 'accounts/panel/sidebar_responsive.html' %}
+                    <!--   end panel menu mobile   -->
+
+                    <!--   start panel menu desktop  -->
+                    {% include 'accounts/panel/sidebar.html' %}
+                    <!--   end panel menu desktop  -->
+                </div>
+                <!-- main content -->
+                <div class="col-xl-9">
+                    <div class="section-title mb-3">
+                        <div class="section-title-title">
+                            <h2 class="fw-900 h4">سفارش<span class="with-highlight ms-1">{{ order.order_code }}</span>
+                            </h2>
+                            <div class="Dottedsquare"></div>
+                        </div>
+                    </div>
+                    <!-- order -->
+                    <div class="content-box mt-4">
+                        <div class="orders">
+                            <div class="order-item">
+                                <div class="order-item-detail">
+                                    <ul class="nav">
+                                        <li class="nav-item">
+                                            <span class="text-mute">کد پیگیری سفارش</span>
+                                            <strong>{{ order.order_code }}</strong>
+                                        </li>
+                                        <li class="nav-item">
+                                            <span class="text-mute">تاریخ ثبت سفارش</span>
+                                            <strong>{{ order.created_date|to_jalali_datetime }}</strong>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="order-item-detail pt-3">
+                                    <ul class="nav">
+                                        <li class="nav-item">
+                                            <span class="text-mute">تحویل گیرنده</span>
+                                            <strong>{{ order.get_full_name }}</strong>
+                                        </li>
+                                        <li class="nav-item">
+                                            <span class="text-mute">شماره موبایل</span>
+                                            <strong>{{ order.phone }}</strong>
+                                        </li>
+                                        <li class="nav-item">
+                                            <span class="text-mute">آدرس</span>
+                                            <strong>{{ order.get_address }}</strong>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="order-item-detail pt-3">
+                                    <ul class="nav">
+                                        <li class="nav-item">
+                                            <span class="text-mute">مبلغ</span>
+                                            <strong>
+                                                {{ order.total|intcomma:False }}
+                                                تومان
+                                            </strong>
+                                        </li>
+                                        <li class="nav-item">
+                                            <strong>پرداخت اینترنتی</strong>
+                                        </li>
+                                        <li class="nav-item">
+                                            <span class="text-mute">کد تخفیف</span>
+                                            <strong>
+                                                {% if order.discount %}
+                                                    {{ order.discount|intcomma:False }}
+                                                    تومان
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </strong>
+                                        </li>
+                                        <li class="nav-item">
+                                            <span class="text-mute">هزینه ارسال</span>
+                                            <strong>
+                                                {{ order.shipping_price|intcomma:False }}
+                                                تومان
+                                            </strong>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div class="product-list-row product-list-row-lg">
+                                {% for item in order.item_orders.all %}
+                                    <div class="product-row">
+                                        <a href="{% url 'shop:product-detail' item.variant.product.slug %}">
+                                            <div class="product-row-desc">
+                                                <div class="product-row-desc-item">
+                                                    <div class="product-row-img">
+                                                        <img src="{{ item.variant.product.thumbnail.url }}" alt=""
+                                                             class="img-thumbnail" width="100">
+                                                    </div>
+                                                    <div class="product-row-title">
+                                                        <h6>
+                                                            {{ item.variant.product.title }}
+                                                        </h6>
+                                                        <div class="product-price mt-3">
+                                                            <div class="product-box-suggest-price my-2  d-flex align-items-center justify-content-between">
+                                                                <ins class="font-25 ms-0">
+                                                                    {{ item.price|intcomma:False }}
+                                                                    <span>تومان</span>
+                                                                </ins>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

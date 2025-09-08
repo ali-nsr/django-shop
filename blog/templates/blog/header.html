@@ -1,0 +1,91 @@
+{% load static cache %}
+
+<div class="main-menu" id="header"><a href="#top" class="up_btn up_btn1"><i class="far fa-chevron-double-up"></i></a>
+    <div class="main-nav clearfix is-ts-sticky">
+        <div class="container">
+            <div class="row justify-content-between">
+                <div class="col-12 col-lg-12">
+                    <div class="newsprk_nav stellarnav light right desktop">
+                        <a href="#" class="menu-toggle">
+                            <span class="bars"></span>
+                        </a>
+                        <ul id="newsprk_menu" style="display: block;">
+                            <a href="#" class="close-menu full">
+                                <span class="icon-close"></span>
+                            </a>
+                            <li style="font-size: 15px;">
+                                <a href="{% url 'shop:index' %}">
+                                    فروشگاه
+                                </a>
+                            </li>
+                            {% for category in blog_categories %}
+                                {% cache 28800 'blog_category_1' category.id %}
+                                    {% if category.parent == None and category.children.all %}
+                                        <li class="has-sub" style="font-size: 15px;">
+                                            <a href="{% url 'blog:category-list' category.slug %}">
+                                                {{ category.title }}
+                                                <i class="fal fa-angle-down"></i>
+                                            </a>
+                                            <ul style="display: none;">
+                                                {% for cat in category.children.all %}
+                                                    {% cache 28800 'blog_category_2' cat.id %}
+                                                        {% if cat.children.all %}
+                                                            <li class="has-sub" style="font-size: 15px;">
+                                                                <a href="{% url 'blog:category-list' cat.slug %}">
+                                                                    {{ cat.title }}
+                                                                    <i class="fal fa-angle-right"></i>
+                                                                </a>
+                                                                <ul>
+                                                                    {% for c in cat.children.all %}
+                                                                        {% cache 28800 'blog_category_3' c.id %}
+                                                                            <li style="font-size: 15px;">
+                                                                                <a href="{% url 'blog:category-list' c.slug %}">
+                                                                                    {{ c.title }}
+                                                                                </a>
+                                                                            </li>
+                                                                        {% endcache %}
+                                                                    {% endfor %}
+                                                                </ul>
+                                                                <a class="dd-toggle" href="#"><span
+                                                                        class="icon-plus"></span></a>
+                                                            </li>
+                                                        {% else %}
+                                                            <li style="font-size: 15px;">
+                                                                <a href="{% url 'blog:category-list' cat.slug %}">
+                                                                    {{ cat.title }}
+                                                                </a>
+                                                            </li>
+                                                        {% endif %}
+                                                    {% endcache %}
+                                                {% endfor %}
+                                            </ul>
+                                            <a class="dd-toggle" href="#"><span class="icon-plus"></span></a></li>
+                                    {% endif %}
+
+                                    {% if category.parent == None and not category.children.all %}
+                                        <li style="font-size: 15px;">
+                                            <a href="{% url 'blog:category-list' category.slug %}">
+                                                {{ category.title }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endcache %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {#                <div class="col-2 col-lg-2 align-self-center">#}
+                {#                    <div class="menu_right">#}
+                {#                        <div class="users_area">#}
+                {#                            <ul class="inline">#}
+                {#                                <li class="search_btn">#}
+                {#                                    <i class="far fa-search"></i>#}
+                {#                                </li>#}
+                {#                            </ul>#}
+                {#                        </div>#}
+                {#                    </div>#}
+                {#                </div>#}
+            </div>
+        </div>
+    </div>
+</div>

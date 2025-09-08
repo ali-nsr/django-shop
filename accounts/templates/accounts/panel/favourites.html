@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% load static base_tags humanize django_hide %}
+
+{% block content %}
+    <section class="content my-xl-3 my-5 py-xl-4 py-5">
+        <div class="container-fluid">
+            <div class="row gy-3">
+                <!-- side nav -->
+                <div class="col-xl-3">
+                    <!--   start panel menu mobile  -->
+                    {% include 'accounts/panel/sidebar_responsive.html' %}
+                    <!--   end panel menu mobile   -->
+
+                    <!--   start panel menu desktop  -->
+                    {% include 'accounts/panel/sidebar.html' %}
+                    <!--   end panel menu desktop  -->
+                </div>
+                <!-- main content -->
+                <div class="col-xl-9">
+                    <div class="section-title mb-3">
+                        <div class="section-title-title">
+                            <h2 class="fw-900 h4">لیست<span class="with-highlight ms-1">علاقه‌مندی ها</span>
+                            </h2>
+                            <div class="Dottedsquare"></div>
+                        </div>
+                    </div>
+                    <!-- order -->
+                    <div class="order-widget mt-4">
+                        <ul class="nav nav-tabs mt-3 border-0" id="orderTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <a class="nav-link active cart-tab" data-bs-toggle="tab" href="#delivered"
+                                   aria-selected="true" role="tab">لیست علاقه‌مندی ها</a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content mt-3">
+                            <div class="tab-pane fade show active" id="delivered" role="tabpanel">
+                                <div class="orders-container">
+                                    <div class="orders">
+                                        {% for product in products %}
+                                            <div class="order-item">
+                                                <div class="order-item-product-list">
+                                                    <div class="order-item-product-list-item">
+                                                        <img src="{{ product.thumbnail.url }}"
+                                                             alt=""
+                                                             class="img-thumbnail" width="70" height="70">
+                                                    </div>
+                                                    <form action="{% url 'shop:favourite-product' product.slug %}"
+                                                          method="post">
+                                                        {% h_csrf_token %}
+                                                        <button class="btn btn-danger">
+                                                            حذف
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        {% empty %}
+                                            <div class="empty-state">
+                                                <img alt="جعبه خالی" src="{% static 'shop/image/no-food.gif' %}"
+                                                     loading="lazy">
+                                                <p class="mt-2 text-muted">هیچ محصولی ندارید.</p></div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
